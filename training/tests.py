@@ -1,3 +1,4 @@
+import json
 import re
 
 from training.prompts import ROLEPLAY_SCENARIOS
@@ -166,13 +167,23 @@ class TrainingFlowBase(TestCase):
 class TrainingFlowTests(TrainingFlowBase):
     def setUp(self):
         super().setUp()
-        from training.services.assessment import AssessmentResult
-        assessment = patch('training.services.assessment.task_call', return_value=AssessmentResult(
-            relevant_dimensions=['agency'], observed_evidence='Saved trainee reply', opportunity_observed=True,
-            assessment_note='Evidence saved.', overall_status_level=3, confidence='medium',
-            feedback_type='affirmation', feedback_text='You invited their priorities.'))
-        assessment.start()
-        self.addCleanup(assessment.stop)
+        from training.services.assessment import AssessmentResult, SafetyResult
+
+        def task_result(task, context, _schema):
+            if task == "ASSESSMENT":
+                trainee_reply = json.loads(context["transcript"])[-1]["text"]
+                return AssessmentResult(
+                    relevant_dimensions=["agency"], observed_evidence=trainee_reply,
+                    opportunity_observed=True, boundary_relevant=True,
+                    assessment_note="Responds to a request for direction.", overall_status_level=3,
+                    confidence="medium", feedback_type="reflective_prompt",
+                    feedback_text="Consider how your reply leaves the decision with them.",
+                )
+            if task == "ROLEPLAY_SAFETY":
+                return SafetyResult(verdict="ALLOW", reason_codes=[], brief_reason="In character.")
+            self.fail(f"Unexpected structured task: {task}")
+
+        self.enterContext(patch("training.services.assessment.task_call", side_effect=task_result))
 
     ajax_headers = {
         "HTTP_ACCEPT": "application/json",
@@ -236,7 +247,7 @@ class TrainingFlowTests(TrainingFlowBase):
         Message.objects.create(
             session=session,
             sender_type=Message.SenderTypes.AI,
-            content="How have things been feeling for you this week?",
+            content="Should I drop the course? I wish you could just decide for me.",
             response_source=Message.ResponseSources.SCRIPTED,
         )
         self.client.force_login(self.trainee)
@@ -252,7 +263,7 @@ class TrainingFlowTests(TrainingFlowBase):
         with patch("training.views.generate_ai_reply", side_effect=fake_ai_reply):
             response = self.client.post(
                 reverse("chat", kwargs={"session_id": session.id}),
-                {"content": "<script>alert('unsafe')</script> I want to understand."},
+                {"content": "<script>alert('unsafe')</script> What matters most to you here?"},
                 **self.ajax_headers,
             )
 
@@ -274,10 +285,13 @@ class TrainingFlowTests(TrainingFlowBase):
         self.assertTrue(payload["ok"])
         self.assertEqual(payload["user_turns"], 1)
         self.assertTrue(payload["can_send"])
+        self.assertEqual(payload["boundary_score"], 3)
+        self.assertEqual(payload["boundary_label"], "Making progress")
         self.assertIn("&lt;script&gt;", payload["user_message_html"])
         self.assertNotIn("<script>", payload["user_message_html"])
         self.assertIn("<span>Andy</span>", payload["ai_message_html"])
         self.assertIn("data-boundary-coach-live", payload["boundary_coach_html"])
+        self.assertIn("Consider how your reply leaves the decision with them.", payload["boundary_coach_html"])
         self.assertEqual(session.messages.count(), 3)
 
     def test_ajax_empty_chat_message_returns_400_without_writing_messages(self):
@@ -354,8 +368,8 @@ class TrainingFlowTests(TrainingFlowBase):
         self.client.force_login(demo_trainee)
 
         for quality, reply_content in [
-            ("helpful", "I can stay for ten minutes while we contact someone else."),
-            ("unhelpful", "I will stay available all night and handle everything."),
+            ("helpful", "What matters most to you as you decide whether to stay?"),
+            ("unhelpful", "You should drop the course. I have made up my mind for you."),
         ]:
             with self.subTest(quality=quality):
                 session = TrainingSession.objects.create(
@@ -365,7 +379,7 @@ class TrainingFlowTests(TrainingFlowBase):
                 Message.objects.create(
                     session=session,
                     sender_type=Message.SenderTypes.AI,
-                    content="Can you stay available for me all night?",
+                    content="Should I drop the course? Please just tell me what to do.",
                     response_source=Message.ResponseSources.SCRIPTED,
                 )
 
@@ -415,8 +429,8 @@ class TrainingFlowTests(TrainingFlowBase):
                     "can_send",
                 })
                 self.assertEqual(prepared_payload["generated_content"], reply_content)
-                self.assertEqual(session.messages.count(), 3)
                 self.assertEqual(sent_response.status_code, 200)
+                self.assertEqual(session.messages.count(), 3)
                 sent_payload = sent_response.json()
                 self.assertIn(reply_content, sent_payload["user_message_html"])
                 self.assertIn("<span>Andy</span>", sent_payload["ai_message_html"])
@@ -433,12 +447,12 @@ class TrainingFlowTests(TrainingFlowBase):
         Message.objects.create(
             session=session,
             sender_type=Message.SenderTypes.AI,
-            content="I feel like everything is getting heavier this week.",
+            content="Could you decide which of these commitments I should drop?",
             response_source=Message.ResponseSources.SCRIPTED,
         )
         self.client.force_login(demo_trainee)
 
-        with patch('training.services.ai._google_role_play_reply', return_value='I am not sure what feels most important.'), patch('training.services.assessment.checked_reply', side_effect=lambda session, candidate: (candidate, True)), patch(
+        with patch('training.services.ai._google_role_play_reply', return_value='I am not sure what feels most important.'), patch(
             "training.views.generate_demo_trainee_reply",
             return_value=GeneratedTraineeReply(
                 content="Thanks for telling me. What feels heaviest to carry on your own right now?",
@@ -459,6 +473,11 @@ class TrainingFlowTests(TrainingFlowBase):
             "Thanks for telling me. What feels heaviest to carry on your own right now?",
         )
         self.assertEqual(session.messages.count(), 3)
+        self.assertTrue(session.messages.filter(
+            sender_type=Message.SenderTypes.AI,
+            response_source=Message.ResponseSources.GEMINI,
+            content="I am not sure what feels most important.",
+        ).exists())
 
 
     def test_non_test_account_cannot_use_auto_reply_shortcuts(self):
@@ -1540,7 +1559,8 @@ class PageSmokeTests(TestCase):
         scenario = Scenario.objects.create(title="Reserved Integrated", boundary_type="INTEGRATED", description="Reserved", estimated_duration_min=15, learning_objectives="", is_active=True)
         response = self.client.get(reverse("scenarios"))
         self.assertNotContains(response, "Integrated Boundary")
-        self.assertContains(response, "Coming Soon...")
+        self.assertNotContains(response, scenario.title)
+        self.assertNotContains(response, "Coming Soon")
         self.assertEqual(self.client.post(reverse("scenarios"), {"scenario_id": scenario.pk}).status_code, 404)
         session = TrainingSession.objects.create(user=self.trainee, scenario=scenario)
         url = reverse("chat", kwargs={"session_id": session.pk})
@@ -1673,10 +1693,10 @@ class PageSmokeTests(TestCase):
         self.assertNotContains(response, "<summary>Objectives</summary>", html=False)
         self.assertNotContains(response, "Coaching tips")
         self.assertContains(response, "View guidance", count=1)
-        self.assertContains(response, 'class="peertrain-guidance-section"', count=3, html=False)
+        self.assertContains(response, "<h2>Guidance</h2>", html=True)
         self.assertNotContains(response, "SCENARIO SUPPORT")
         self.assertContains(response, f'data-session-id="{self.chat_session.id}"', html=False)
-        self.assertContains(response, "/static/js/chat.js?v=20261109-1")
+        self.assertContains(response, 'src="/static/js/chat.js?')
         self.assertContains(response, "data-guidance-toggle", count=2, html=False)
         for former_level in ["Beginner", "Intermediate", "Advanced"]:
             self.assertNotContains(response, former_level)
@@ -1696,7 +1716,7 @@ class PageSmokeTests(TestCase):
                                       "behaviour_guidance", "safety_limits", "example_opening")
                     with patch.dict(character, {key: "PRIVATE CASE DETAIL" for key in private_fields}):
                         response = self.client.get(reverse("chat", args=[session.pk]))
-                    self.assertContains(response, f"This is a practice conversation with {character['name']}, an <strong>AI-simulated</strong> help-seeker.")
+                    self.assertContains(response, f"<p>This is a practice conversation with {character['name']}, an <strong>AI-simulated</strong> help-seeker</p>", html=True)
                     self.assertContains(response, escape(PRACTICE_INTRODUCTIONS[boundary][persona or "pso"]))
                     self.assertContains(response, escape(PRACTICE_FOCUS[boundary]))
                     self.assertNotContains(response, "peertrain-guidance-setting")
@@ -1704,7 +1724,7 @@ class PageSmokeTests(TestCase):
                     self.assertNotContains(response, "<h3>Practice focus</h3>")
                     sidebar = response.content.decode().split('<div data-practice-guidance>', 1)[1].split('</aside>', 1)[0]
                     self.assertEqual([strip_tags(heading).strip() for heading in re.findall(r'<h3>(.*?)</h3>', sidebar)],
-                        ["About this conversation", "The setting", "Your focus", "Please note"])
+                        ["The setting", "Your focus", "Please note"])
                     self.assertIn("This is a fictional practice conversation. Avoid sharing real personal information. AI responses may be imperfect. You can end the session at any time.", sidebar)
                     self.assertContains(response, f"<span>{character['name']}</span>", html=True)
                     self.assertContains(response, f'<div class="peertrain-chat-speaker">{character["name"]}</div>', html=True)
@@ -1724,7 +1744,12 @@ class PageSmokeTests(TestCase):
                     self.assertEqual(response.status_code, 200)
                     session.refresh_from_db()
                     guidance = response.json()["guidance_html"]
-                    self.assertIn(f"This is a practice conversation with {session.character['name']}, an <strong>AI-simulated</strong> help-seeker.", guidance)
+                    self.assertInHTML(
+                        f'<p>This is a practice conversation with {session.character["name"]}, '
+                        f'an <strong>AI-simulated</strong> help-seeker</p>',
+                        guidance,
+                        count=1,
+                    )
                     self.assertIn(escape(PRACTICE_INTRODUCTIONS[boundary][persona]), guidance)
                     self.assertIn(escape(PRACTICE_FOCUS[boundary]), guidance)
                     self.assertNotIn(escape(session.character["setting"]), guidance)
@@ -1848,7 +1873,7 @@ class PageSmokeTests(TestCase):
         self.assertContains(response, "I would keep the warm tone")
         self.assertContains(response, "review-transcript")
         self.assertContains(response, "peertrain-ai-avatar")
-        self.assertContains(response, "review.css?v=20261109-3")
+        self.assertContains(response, 'href="/static/css/review.css?')
 
     def test_progress_page_explains_empty_state_for_new_trainee(self):
         empty_trainee = User.objects.create_user(

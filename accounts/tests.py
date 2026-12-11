@@ -110,12 +110,13 @@ class AuthenticationFlowTests(TestCase):
 
     def test_homepage_copy_matches_readme_specification(self):
         copy = (Path(settings.BASE_DIR) / "README.md").read_text(encoding="utf-8")
-        copy = copy.split("### Hero\n", 1)[1].split("### Navigation labels", 1)[0]
+        _, heading, copy = copy.partition("# Introduction\n")
+        self.assertTrue(heading)
         response = self.client.get(reverse("landing"))
+        self.assertContains(response, "<h1 id=\"welcome-title\">Welcome</h1>", html=True)
+        self.assertContains(response, "Start Training")
         for paragraph in copy.strip().split("\n\n"):
-            if paragraph.startswith(("#", "**")):
-                continue
-            text = paragraph.replace("Start Training + arrow icon", "Start Training")
+            text = paragraph.removeprefix("### ").removeprefix("**").removesuffix("**")
             with self.subTest(copy=text):
                 self.assertContains(response, text)
 

@@ -557,8 +557,12 @@ class SessionUpdateTests(TestCase):
             with patch.object(tasks, 'task_call') as call:
                 response = self.client.get(url, follow=True)
             call.assert_not_called()
+            self.assertContains(response, 'aria-expanded="true" aria-controls="review-conversation-content"')
+            self.assertContains(response, '<span>Conversation review</span>', html=True)
             body = response.content.decode()
-            overview, conversation = body.split('<h3 id="conversation-heading">Conversation review</h3>')
+            overview, transcript, remainder = body.partition('<div id="review-transcript"')
+            self.assertTrue(transcript)
+            conversation = remainder.split('<div class="review-reflection"', 1)[0]
             for original in (first, message, last):
                 self.assertIn(original.content, conversation)
             self.assertIn('You invited their priorities.', conversation)

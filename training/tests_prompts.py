@@ -195,8 +195,11 @@ class CodePromptTests(TrainingFlowBase):
                         opened = self.client.post(url, {"action": "start_roleplay"}, **headers)
                     self.assertEqual(opened.status_code, 200)
                     self.assertEqual(session.messages.get().content, prompts.opening_message_for(boundary, mode))
-                    self.assertIn(character["name"] + " (AI-simulated)", opened.json()["opening_message_html"])
-                    self.assertIn(character["portrait"], opened.json()["opening_message_html"])
+                    opening_html = opened.json()["opening_message_html"]
+                    speaker = f'<div class="peertrain-chat-speaker"><span>{character["name"]}</span></div>'
+                    self.assertInHTML(speaker, opening_html)
+                    self.assertNotIn("(AI-simulated)", opening_html)
+                    self.assertIn(character["portrait"], opening_html)
                     self.client.post(url, {"action": "select_persona", "persona": "student" if mode == "pso" else "pso"})
                     session.refresh_from_db()
                     self.assertEqual(session.persona, mode)
@@ -204,7 +207,8 @@ class CodePromptTests(TrainingFlowBase):
                     self.assertEqual(session.messages.count(), 1)
                     resumed = self.client.get(url)
                     self.assertNotContains(resumed, 'id="persona-selection"')
-                    self.assertContains(resumed, character["name"] + " (AI-simulated)")
+                    self.assertContains(resumed, speaker, count=1, html=True)
+                    self.assertNotContains(resumed, "(AI-simulated)")
                     self.assertContains(resumed, character["portrait"])
 
     def test_quality_validation_does_not_choose_relationship_behaviour(self):
