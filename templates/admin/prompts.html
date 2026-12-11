@@ -10,20 +10,20 @@
   <aside class="peertrain-card peertrain-prompt-navigation" aria-label="LLM tasks">
     <h2 class="h6 text-uppercase text-muted">LLM tasks</h2>
     <nav class="nav nav-pills flex-column gap-1">
-      {% for group in prompt_groups %}<a class="nav-link {% if selected_group == group.key %}active{% endif %}" href="?group={{ group.key }}&amp;scenario={{ selected_scenario }}&amp;persona={{ selected_persona }}" {% if selected_group == group.key %}aria-current="page"{% endif %}>{{ group.label }}</a>{% endfor %}
+      {% for group in prompt_groups %}<a class="nav-link {% if selected_group == group.key %}active{% endif %}" href="?language={{ selected_language }}&amp;group={{ group.key }}&amp;scenario={{ selected_scenario }}&amp;persona={{ selected_persona }}" {% if selected_group == group.key %}aria-current="page"{% endif %}>{{ group.label }}</a>{% endfor %}
     </nav>
   </aside>
   <div class="peertrain-prompt-content">
     <section class="peertrain-card mb-3">
-      <h2 class="h4">{{ selected_group_label }}{% if selected_group == 'roleplay' %} · {{ selected_character }}{% endif %}</h2>
-      {% if show_scenario_selection %}
+      <h2 class="h4">{{ selected_group_label }}{% if selected_group == 'roleplay' and selected_character %} · {{ selected_character }}{% endif %}</h2>
       <form method="get" class="d-flex flex-wrap align-items-end gap-3 mt-3">
         <input type="hidden" name="group" value="{{ selected_group }}">
+        <div><label class="form-label" for="prompt-language">Language</label><select class="form-select" name="language" id="prompt-language"><option value="en">English</option><option value="zh-hans" {% if selected_language == "zh-hans" %}selected{% endif %}>Simplified Chinese</option></select></div>
         <div><label class="form-label" for="prompt-scenario">Scenario</label><select class="form-select" name="scenario" id="prompt-scenario">{% for scenario in prompt_scenarios %}<option value="{{ scenario.key }}" {% if selected_scenario == scenario.key %}selected{% endif %}>{{ scenario.label }}</option>{% endfor %}</select></div>
-        {% if selected_group == 'roleplay' %}<div><label class="form-label" for="prompt-persona">Persona</label><select class="form-select" name="persona" id="prompt-persona"><option value="pso" {% if selected_persona == 'pso' %}selected{% endif %}>PSO member</option><option value="student" {% if selected_persona == 'student' %}selected{% endif %}>University student</option></select></div>{% endif %}
+        {% if selected_group == 'roleplay' %}<div><label class="form-label" for="prompt-persona">Persona</label><select class="form-select" name="persona" id="prompt-persona"><option value="pso" {% if selected_persona == 'pso' %}selected{% endif %}>PSO member</option>{% if selected_language == "en" %}<option value="student" {% if selected_persona == 'student' %}selected{% endif %}>University student</option>{% endif %}</select></div>{% endif %}
         <button class="btn btn-outline-primary" type="submit">View prompts</button>
       </form>
-      {% endif %}
+      {% if unavailable %}<p role="status" class="mt-3">{{ unavailable }}</p>{% endif %}
       <p class="small text-muted mt-3 mb-0">Sections follow the runtime prompt composition. Expand a section to read its full text. Viewing this page makes no model requests.</p>
     </section>
     {% for section in prompt_sections %}

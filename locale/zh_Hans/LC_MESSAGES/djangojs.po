@@ -1,0 +1,120 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PeerTrain\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 12:31+0000\n"
+"PO-Revision-Date: 2026-12-11 20:00+0800\n"
+"Last-Translator: PeerTrain contributors\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: static/js/chat.js:141
+msgid "Preparing test reply"
+msgstr "正在生成演示回复"
+
+#: static/js/chat.js:152 static/js/review.js:149
+msgid "Responding"
+msgstr "正在回复"
+
+#: static/js/chat.js:185 static/js/chat.js:552
+msgid "End session"
+msgstr "结束练习"
+
+#: static/js/chat.js:308
+msgid ""
+"The connection was interrupted. Your message was not retried automatically."
+msgstr "连接中断，消息未自动重发。"
+
+#: static/js/chat.js:327
+msgid "Your login session has expired. Reload the page and sign in again."
+msgstr "登录已过期，请重新加载页面并再次登录。"
+
+#: static/js/chat.js:334
+msgid ""
+"The security token has expired. Reload the conversation before trying again."
+msgstr "安全令牌已过期，请重新加载对话后重试。"
+
+#: static/js/chat.js:404 static/js/chat.js:663
+msgid "Maximum exchanges reached. End session to review your feedback."
+msgstr "已达到对话轮数上限。结束练习后即可查看反馈。"
+
+#: static/js/chat.js:412
+msgid "Joining the conversation"
+msgstr "正在加入对话"
+
+#: static/js/chat.js:429
+msgid "The AI help-seeker could not start the conversation."
+msgstr "AI 求助者暂时无法开始对话。"
+
+#: static/js/chat.js:459
+#, fuzzy
+#| msgid "Reply could not be empty."
+msgid "The message could not be sent."
+msgstr "回复不能为空。"
+
+#: static/js/chat.js:541
+msgid "End this session early?"
+msgstr "提前结束本次练习？"
+
+#: static/js/chat.js:541
+msgid "End this session?"
+msgstr "结束本次练习？"
+
+#: static/js/chat.js:542
+msgid "Session in progress"
+msgstr "练习进行中"
+
+#: static/js/chat.js:546
+msgid ""
+"If you end the practice now, you can still review your conversation, but the "
+"feedback may be based on limited evidence."
+msgstr "现在结束练习后，你仍可回顾对话，但反馈所依据的内容可能有限。"
+
+#: static/js/chat.js:547
+msgid ""
+"If you're sure you've finished your practice, we'll prepare your session "
+"review next."
+msgstr "如果你确定已完成练习，接下来将生成练习回顾。"
+
+#: static/js/chat.js:553
+msgid ""
+"Your practice session hasn't ended yet. Leaving now may interrupt your "
+"session and lose the full session review.\n"
+"\n"
+"Please select %(end)s before leaving."
+msgstr "本次练习尚未结束。现在离开可能会中断练习，导致无法获得完整的练习回顾。\n\n请先选择%(end)s，再离开。"
+"本次练习尚未结束。现在离开可能会中断练习，导致无法获得完整的练习回顾。\n"
+"\n"
+"请先选择%(end)s，再离开。"
+
+#: static/js/chat.js:626
+msgid "The review address was unavailable. Please try End session again."
+msgstr "无法打开练习回顾，请重试结束练习。"
+
+#: static/js/chat.js:659
+msgid "Wait for the AI help-seeker to join before replying."
+msgstr "请等待 AI 求助者加入对话后再回复。"
+
+#: static/js/chat.js:676
+msgid "Reply could not be empty."
+msgstr "回复不能为空。"
+
+#: static/js/review.js:91
+msgid "Reflection AI"
+msgstr "反思助手"
+
+#: static/js/review.js:110
+msgid "The request could not be completed. Please reload and try again."
+msgstr "无法完成请求，请重新加载后重试。"
+
+#: static/js/review.js:125
+msgid "Saved"
+msgstr "已保存"
+
+#: static/js/review.js:125
+msgid "Unsaved changes"
+msgstr "有未保存的更改"

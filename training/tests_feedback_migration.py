@@ -11,7 +11,7 @@ from django.urls import reverse
 class UnifiedFeedbackMigrationTests(TransactionTestCase):
     def test_historical_modes_keep_records_and_show_all_saved_review_content(self):
         before = [('training', '0033_feedback_overview')]
-        after = [('training', '0035_trainingsession_failure_category_and_more')]
+        after = [('training', '0036_trainingsession_language')]
         executor = MigrationExecutor(connection)
         executor.migrate(before)
         self.addCleanup(lambda: MigrationExecutor(connection).migrate(after))
@@ -46,6 +46,7 @@ class UnifiedFeedbackMigrationTests(TransactionTestCase):
             TrainingSession._meta.get_field('feedback_mode')
         self.client.force_login(User.objects.get(pk=user.pk))
         for session in TrainingSession.objects.filter(pk__in=session_ids):
+            self.assertEqual(session.language, 'en')
             self.assertEqual(session.messages.get().content, 'What matters to you?')
             self.assertEqual(session.messages.get().assessment.feedback_text, 'You invited their priorities.')
             self.assertEqual(session.feedback.review_items.count(), 1)

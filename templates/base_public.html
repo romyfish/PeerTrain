@@ -1,6 +1,7 @@
-{% load static %}
+{% load i18n static %}
+{% get_current_language as interface_language %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ interface_language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,7 +11,7 @@
   <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}?v=5.3.7" rel="stylesheet">
   <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}?v=1.13.1" rel="stylesheet">
   <link href="{% static 'css/theme.css' %}?v=20260730-1" rel="stylesheet">
-  <link href="{% static 'css/minimal.css' %}?v=20261027-3" rel="stylesheet">
+  <link href="{% static 'css/minimal.css' %}?v=20261211-2" rel="stylesheet">
   {% block extra_head %}{% endblock %}
 </head>
 <body class="peertrain-body peertrain-public">
@@ -25,6 +26,7 @@
   </main>
   <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}?v=5.3.7"></script>
   <script src="{% static 'js/notifications.js' %}?v=20260728-1"></script>
+  <script src="{% url 'javascript_catalog' %}"></script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

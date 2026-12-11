@@ -10,9 +10,8 @@ from google import genai
 from google.genai import types as google_types
 from openai import OpenAI
 from training.content import boundary_framework_for
-from training.prompts import (ROLEPLAY_OPENING_REQUEST, ROLEPLAY_GOOGLE_CONTINUATION, QUICK_TEST_REPLY_REQUEST, CMCV_FRAMEWORK_VERSION, ROLEPLAY_CONTINUATION_INSTRUCTIONS,
-    ROLEPLAY_OPENING_INSTRUCTIONS, ROLEPLAY_SAFETY_CONSTRAINTS, default_prompt_parts,
-    scenario_prompt_context_for, persona_prompt_for)
+from training.prompts import QUICK_TEST_REPLY_REQUEST, CMCV_FRAMEWORK_VERSION, scenario_prompt_context_for
+from training.localization import CHINESE, ENGLISH, persona_prompt, prompt_resources
 from training.models import Feedback, Message, Scenario
 from training.services.suspension import PracticeFailure, pause
 
@@ -108,6 +107,8 @@ def _conversation_lines(session) -> list[str]:
         Message.SenderTypes.USER: "Trainee",
         Message.SenderTypes.AI: "AI Help-seeker",
     }
+    if session.language == CHINESE:
+        speaker_map = {Message.SenderTypes.USER: "学员", Message.SenderTypes.AI: "AI 求助者"}
     return [
         f"{speaker_map.get(message.sender_type, message.sender_type)}: {message.content}"
         for message in session.messages.all()
@@ -138,7 +139,7 @@ def _finish_reason(response: Any) -> str:
     return str(reason)
 
 
-def _clean_generated_text(text: str) -> str:
+def _clean_generated_text(text: str, language=ENGLISH) -> str:
     cleaned = (text or "").replace("\r\n", "\n").replace("\r", "\n")
     cleaned = cleaned.replace("\ufeff", "").replace("\u200b", "").replace("\xa0", " ")
     cleaned = cleaned.strip()
@@ -156,6 +157,11 @@ def _clean_generated_text(text: str) -> str:
         "Reply:",
     ]
 
+    role_labels = {"AI Help-seeker", "AI help-seeker", "Help-seeker", "Help seeker", "AI", "Assistant"}
+    if language == CHINESE:
+        role_labels.update({"求助者", "AI 求助者", "AI求助者", "助手", "角色扮演回复", "回复"})
+        prefixes.extend(f"{label}{colon}" for label in role_labels for colon in (":", "："))
+
     changed = True
     while cleaned and changed:
         changed = False
@@ -170,7 +176,7 @@ def _clean_generated_text(text: str) -> str:
                     first_line = first_line[len(prefix):].strip()
                     stripped_lines[0] = first_line
                     changed = True
-            if first_line in {"AI Help-seeker", "AI help-seeker", "Help-seeker", "Help seeker", "AI", "Assistant"}:
+            if first_line in role_labels:
                 stripped_lines.pop(0)
                 changed = True
         cleaned = "\n".join(stripped_lines).strip()
@@ -181,10 +187,12 @@ def _clean_generated_text(text: str) -> str:
     if cleaned.startswith(("'", '"')) and cleaned.endswith(("'", '"')) and len(cleaned) > 2:
         cleaned = cleaned[1:-1].strip()
 
+    if language == CHINESE and (cleaned[:1], cleaned[-1:]) in {("“", "”"), ("「", "」"), ("『", "』")}:
+        cleaned = cleaned[1:-1].strip()
     return cleaned
 
 
-def _looks_incomplete_roleplay_reply(text: str) -> bool:
+def _looks_incomplete_roleplay_reply(text: str, language=ENGLISH) -> bool:
     stripped = (text or "").strip()
     if not stripped:
         return True
@@ -196,6 +204,12 @@ def _looks_incomplete_roleplay_reply(text: str) -> bool:
         return True
     if stripped.count("(") > stripped.count(")"):
         return True
+    if language == CHINESE:
+        return (
+            stripped.endswith(("，", "、", "：", "；", "（", "【"))
+            or any(stripped.count(left) > stripped.count(right)
+                   for left, right in (("（", "）"), ("【", "】"), ("“", "”"), ("「", "」"), ("『", "』")))
+        )
     if stripped.endswith((" don", " can", " won", " isn", " aren", " didn", " shouldn", " couldn")):
         return True
     if len(stripped) < 48 and stripped[-1].isalnum() and not stripped.endswith((".", "!", "?")):
@@ -445,20 +459,23 @@ def _roleplay_system_prompt(session, prompt, user_message: str, *, opening=False
     from training.models import TurnAssessment
     assessment = TurnAssessment.objects.filter(trainee_message__session=session).last()
     cue = assessment.roleplay_cue if assessment and not opening else ''
-    return compose_roleplay_prompt(prompt, session.scenario.boundary_type, session.persona, opening=opening, cue=cue)
+    return compose_roleplay_prompt(prompt, session.scenario.boundary_type, session.persona, opening=opening, cue=cue, language=session.language)
 
 
-def compose_roleplay_prompt(prompt, boundary_type, persona_key, *, opening=False, cue=''):
+def compose_roleplay_prompt(prompt, boundary_type, persona_key, *, opening=False, cue='', language=ENGLISH):
     """Compose the same role-play instructions without accessing participant records."""
-    persona = persona_prompt_for(boundary_type, persona_key)
-    if cue:
+    resources = prompt_resources(language, boundary_type)
+    persona = persona_prompt(language, boundary_type, persona_key)
+    if cue and language == CHINESE:
+        persona += "\n" + resources.ROLEPLAY_CUE.format(cue=cue)
+    elif cue:
         persona += ('\nOptional context cue, only if consistent with the established persona: ' + cue
                     + '\nRespond naturally. Do not manufacture challenges or change established risk facts.')
     return "\n\n".join((
         prompt.context,
         persona,
-        ROLEPLAY_SAFETY_CONSTRAINTS,
-        ROLEPLAY_OPENING_INSTRUCTIONS if opening else ROLEPLAY_CONTINUATION_INSTRUCTIONS,
+        resources.ROLEPLAY_SAFETY_CONSTRAINTS,
+        resources.ROLEPLAY_OPENING_INSTRUCTIONS if opening else resources.ROLEPLAY_CONTINUATION_INSTRUCTIONS,
     ))
 
 
@@ -467,6 +484,8 @@ def _roleplay_opening_system_prompt(session, prompt) -> str:
 
 
 def generate_demo_trainee_reply(session, quality: str) -> GeneratedTraineeReply:
+    if session.language != ENGLISH:
+        raise ValueError("Demo replies are available only for English sessions.")
     provider = _provider()
     response_source = Message.ResponseSources.OPENAI if provider == "openai" else Message.ResponseSources.GEMINI
     normalized_quality = "unhelpful" if quality == "unhelpful" else "helpful"
@@ -501,12 +520,14 @@ def _generate_roleplay(session, user_message=None):
             return existing
     provider = _provider()
     try:
-        prompt = get_prompt_for_type('ROLE_PLAY', scenario=session.scenario)
+        prompt = get_prompt_for_type('ROLE_PLAY', scenario=session.scenario, language=session.language)
         if provider == 'google':
             candidate = _google_role_play_opening(session, prompt) if opening else _google_role_play_reply(session, prompt, user_message)
         else:
             candidate = _openai_role_play_opening(session, prompt) if opening else _openai_role_play_reply(session, prompt, user_message)
         candidate = _strip_roleplay_framework_prefix(candidate)
+        if session.language == CHINESE:
+            candidate = _clean_generated_text(candidate, CHINESE)
         if not candidate or _roleplay_quality_issue(session, candidate, user_message or ''):
             raise ValueError('Invalid role-play output')
     except Exception as exc:
@@ -563,11 +584,20 @@ def _live_feedback_available(provider: str | None = None) -> bool:
     return bool(settings.OPENAI_API_KEY)
 
 
-def get_prompt_for_type(prompt_type: str, scenario=None):
-    return SimpleNamespace(
-        **default_prompt_parts(prompt_type, scenario),
-        framework_version=CMCV_FRAMEWORK_VERSION,
-    )
+def get_prompt_for_type(prompt_type: str, scenario=None, *, language=ENGLISH):
+    boundary = getattr(scenario, "boundary_type", scenario)
+    resources = prompt_resources(language, boundary)
+    if language == ENGLISH:
+        parts = resources.default_prompt_parts(prompt_type, scenario)
+    elif prompt_type == "ROLE_PLAY":
+        parts = {
+            "context": resources.ROLEPLAY_SHARED_INSTRUCTIONS + "\n\n" + resources.ROLEPLAY_SCENARIOS[boundary]["context"],
+            "method": resources.ROLEPLAY_SAFETY_CONSTRAINTS,
+        }
+    else:
+        context, method = resources.TASK_PROMPTS[prompt_type]
+        parts = {"context": context, "method": method}
+    return SimpleNamespace(**parts, framework_version=CMCV_FRAMEWORK_VERSION)
 
 
 def _contains_internal_roleplay_leak(text: str) -> bool:
@@ -608,18 +638,30 @@ def _is_repetitive_roleplay_reply(session, text: str) -> bool:
 def _roleplay_quality_issue(session, text: str, user_message: str = "") -> str:
     if not (text or "").strip():
         return "empty"
-    if _contains_internal_roleplay_leak(text):
+    language = session.language
+    if _contains_internal_roleplay_leak(text) or (
+        language == CHINESE and re.search(r"系统(?:提示|指令)|内部指令|隐藏评估|角色扮演指令|评分量表", text)
+    ):
         return "internal_instruction_leak"
-    if _contains_roleplay_coaching_leak(text):
+    if _contains_roleplay_coaching_leak(text) or (
+        language == CHINESE and re.search(r"(?:你应该|你需要|请你)(?:使用|练习|展示|遵守).{0,12}(?:技巧|边界|训练目标)|(?:自主性|关系|安全)边界", text)
+    ):
         return "coaching_leak"
-    if _looks_incomplete_roleplay_reply(text):
+    if _looks_incomplete_roleplay_reply(text, language):
         return "incomplete"
     if _is_repetitive_roleplay_reply(session, text):
         return "repetitive"
     return ""
 
 
-def _repair_instruction_for_issue(issue: str) -> str:
+def _repair_instruction_for_issue(issue: str, language=ENGLISH) -> str:
+    if language == CHINESE:
+        return {
+            "internal_instruction_leak": "去掉内部指令和评分术语，只用求助者的口吻说话。",
+            "coaching_leak": "表达自己的感受或困惑，避免指导或评价对方。",
+            "incomplete": "写一条意思完整、自然的求助者回复。",
+            "repetitive": "回应对方刚才说的话，避免重复之前的措辞。",
+        }.get(issue, "用第一人称写一条自然的求助者回复。")
     if issue == "internal_instruction_leak":
         return (
             "Your previous draft exposed private instructions or framework terminology. "
@@ -652,8 +694,8 @@ def _repair_instruction_for_issue(issue: str) -> str:
 
 
 def _openai_role_play_opening(session, prompt) -> str:
-    client = _openai_client()
     system_prompt = _roleplay_opening_system_prompt(session, prompt)
+    client = _openai_client()
     repair_instruction = ""
     opening_text = ""
     last_issue = ""
@@ -665,7 +707,7 @@ def _openai_role_play_opening(session, prompt) -> str:
         input_payload.append(
             {
                 "role": "user",
-                "content": ROLEPLAY_OPENING_REQUEST,
+                "content": prompt_resources(session.language, session.scenario.boundary_type).ROLEPLAY_OPENING_REQUEST,
             }
         )
 
@@ -676,7 +718,7 @@ def _openai_role_play_opening(session, prompt) -> str:
             max_output_tokens=ROLEPLAY_MAX_OUTPUT_TOKENS,
             input=input_payload,
         )
-        opening_text = _clean_generated_text(response.output_text or "")
+        opening_text = _clean_generated_text(response.output_text or "", session.language)
         last_issue = _roleplay_quality_issue(session, opening_text)
         if not last_issue:
             return opening_text
@@ -686,19 +728,19 @@ def _openai_role_play_opening(session, prompt) -> str:
             last_issue,
             attempt + 1,
         )
-        repair_instruction = _repair_instruction_for_issue(last_issue)
+        repair_instruction = _repair_instruction_for_issue(last_issue, session.language)
 
     raise ValueError(f"Model returned an invalid role-play opening: {last_issue or 'empty'}.")
 
 
 def _google_role_play_opening(session, prompt) -> str:
-    client = _google_client()
     system_prompt = _roleplay_opening_system_prompt(session, prompt)
+    client = _google_client()
 
     # This is where the Google Gemini API call for the live opening happens.
     response = client.models.generate_content(
         model=settings.GOOGLE_MODEL,
-        contents=ROLEPLAY_OPENING_REQUEST,
+        contents=prompt_resources(session.language, session.scenario.boundary_type).ROLEPLAY_OPENING_REQUEST,
         config=google_types.GenerateContentConfig(
             system_instruction=system_prompt,
             temperature=0.8,
@@ -706,24 +748,24 @@ def _google_role_play_opening(session, prompt) -> str:
             thinking_config=google_types.ThinkingConfig(thinking_budget=0),
         ),
     )
-    opening_text = _clean_generated_text(response.text or "")
+    opening_text = _clean_generated_text(response.text or "", session.language)
     finish_reason = _finish_reason(response)
     quality_issue = _roleplay_quality_issue(session, opening_text)
     if finish_reason.endswith("MAX_TOKENS") or quality_issue:
         retry_response = client.models.generate_content(
             model=settings.GOOGLE_MODEL,
-            contents=ROLEPLAY_OPENING_REQUEST,
+            contents=prompt_resources(session.language, session.scenario.boundary_type).ROLEPLAY_OPENING_REQUEST,
             config=google_types.GenerateContentConfig(
                 system_instruction=(
                     f"{system_prompt}\n\n"
-                    f"{_repair_instruction_for_issue(quality_issue or 'incomplete')}"
+                    f"{_repair_instruction_for_issue(quality_issue or 'incomplete', session.language)}"
                 ),
                 temperature=0.65,
                 max_output_tokens=ROLEPLAY_MAX_OUTPUT_TOKENS + 80,
                 thinking_config=google_types.ThinkingConfig(thinking_budget=0),
             ),
         )
-        retry_text = _clean_generated_text(retry_response.text or "")
+        retry_text = _clean_generated_text(retry_response.text or "", session.language)
         retry_issue = _roleplay_quality_issue(session, retry_text)
         if retry_text and not retry_issue:
             opening_text = retry_text
@@ -761,7 +803,7 @@ def _openai_role_play_reply(session, prompt, user_message: str) -> str:
             max_output_tokens=ROLEPLAY_MAX_OUTPUT_TOKENS,
             input=input_payload,
         )
-        ai_text = _clean_generated_text(response.output_text or "")
+        ai_text = _clean_generated_text(response.output_text or "", session.language)
         last_issue = _roleplay_quality_issue(session, ai_text, user_message)
         if not last_issue:
             return ai_text
@@ -771,7 +813,7 @@ def _openai_role_play_reply(session, prompt, user_message: str) -> str:
             last_issue,
             attempt + 1,
         )
-        repair_instruction = _repair_instruction_for_issue(last_issue)
+        repair_instruction = _repair_instruction_for_issue(last_issue, session.language)
 
     raise ValueError(f"Model returned an invalid role-play reply: {last_issue or 'empty'}.")
 
@@ -779,7 +821,7 @@ def _openai_role_play_reply(session, prompt, user_message: str) -> str:
 def _google_role_play_reply(session, prompt, user_message: str) -> str:
     developer_prompt = _roleplay_system_prompt(session, prompt, user_message)
     transcript = "\n".join(_conversation_lines(session))
-    user_prompt = ROLEPLAY_GOOGLE_CONTINUATION.format(transcript=transcript)
+    user_prompt = prompt_resources(session.language, session.scenario.boundary_type).ROLEPLAY_GOOGLE_CONTINUATION.format(transcript=transcript)
     base_config = google_types.GenerateContentConfig(
         system_instruction=developer_prompt,
         temperature=0.8,
@@ -793,7 +835,7 @@ def _google_role_play_reply(session, prompt, user_message: str) -> str:
         contents=user_prompt,
         config=base_config,
     )
-    ai_text = _clean_generated_text(response.text or "")
+    ai_text = _clean_generated_text(response.text or "", session.language)
     finish_reason = _finish_reason(response)
     quality_issue = _roleplay_quality_issue(session, ai_text, user_message)
     if finish_reason.endswith("MAX_TOKENS") or quality_issue:
@@ -803,7 +845,7 @@ def _google_role_play_reply(session, prompt, user_message: str) -> str:
             finish_reason,
             quality_issue or "none",
         )
-        repair_instruction = _repair_instruction_for_issue(quality_issue or "incomplete")
+        repair_instruction = _repair_instruction_for_issue(quality_issue or "incomplete", session.language)
         retry_response = client.models.generate_content(
             model=settings.GOOGLE_MODEL,
             contents=user_prompt,
@@ -814,7 +856,7 @@ def _google_role_play_reply(session, prompt, user_message: str) -> str:
                 thinking_config=google_types.ThinkingConfig(thinking_budget=0),
             ),
         )
-        retry_text = _clean_generated_text(retry_response.text or "")
+        retry_text = _clean_generated_text(retry_response.text or "", session.language)
         retry_issue = _roleplay_quality_issue(session, retry_text, user_message)
         if retry_text and not retry_issue:
             ai_text = retry_text

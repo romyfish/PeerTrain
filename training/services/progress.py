@@ -169,7 +169,7 @@ def progress_snapshot(user):
                     "attempt": len(observations) + 1,
                     "score": score.score,
                     "session_id": session.id,
-                    "scenario": session.scenario.title,
+                    "scenario": session.display_title if session.language == "zh-hans" else session.scenario.title,
                     "date": completed_at.strftime("%d %b %Y"),
                 }
             )
@@ -215,7 +215,7 @@ def progress_snapshot(user):
                 "date": timezone.localtime(session.end_time or session.start_time).strftime(
                     "%d %b %Y"
                 ),
-                "scenario": session.scenario.title,
+                "scenario": session.display_title if session.language == "zh-hans" else session.scenario.title,
                 "average_score": sorted(observed_values)[(len(observed_values)-1)//2] if observed_values else None,
                 "has_reflection": session.id in reflection_ids,
                 "ended_early": session.ended_early,

@@ -61,6 +61,11 @@ class TrainingSession(models.Model):
         null=True,
         validators=[MinValueValidator(1), MaxValueValidator(5)],
     )
+    language = models.CharField(
+        max_length=7, choices=[("en", "English"), ("zh-hans", "Simplified Chinese")],
+        default="en", editable=False,
+    )
+
     # Blank means an empty session is still awaiting the trainee's confirmation.
     persona = models.CharField(
         max_length=10, blank=True, default="",
@@ -69,10 +74,18 @@ class TrainingSession(models.Model):
 
     @property
     def character(self):
-        from training.prompts import ROLEPLAY_SCENARIOS, session_persona_for
+        from training.localization import session_character
+        from training.prompts import ROLEPLAY_SCENARIOS
         if self.scenario.boundary_type not in ROLEPLAY_SCENARIOS:
             return None
-        return session_persona_for(self.scenario.boundary_type, self.persona)
+        return session_character(self)
+
+    @property
+    def display_title(self):
+        from training.localization import CHINESE, session_scenario
+        if self.language == CHINESE:
+            return session_scenario(self).get("canonical_name") or self.scenario.boundary_type.title()
+        return self.scenario.display_title
 
     ended_early = models.BooleanField(default=False)
     failure_category = models.CharField(max_length=60, blank=True, default="")
@@ -85,6 +98,12 @@ class TrainingSession(models.Model):
 
     class Meta:
         ordering = ["-start_time"]
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(language="zh-hans") | models.Q(persona="pso"),
+                name="chinese_session_requires_pso",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.user} - {self.scenario.title}"

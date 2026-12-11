@@ -1,0 +1,10 @@
+{% extends "base_app.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{{ page_title }}</h1>
+<p>{{ unavailable_message }}</p>
+{% for message in chat_messages %}
+  {% include "trainee/includes/chat_message.html" %}
+{% endfor %}
+<a href="{% url 'scenarios' %}">{% translate "Scenarios" %}</a>
+{% endblock %}

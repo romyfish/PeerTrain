@@ -1,5 +1,5 @@
 {% extends "base_app.html" %}
-{% load static assessment_ui %}
+{% load i18n static assessment_ui %}
 {% block body_class %}peertrain-review-page{% endblock %}
 {% block app_container_class %}container-fluid pt-3 pb-3 px-4 px-xl-5{% endblock %}
 {% block extra_head %}
@@ -12,7 +12,7 @@
   <header class="mb-3">
     <div class="review-title-row">
       <h1>You've completed the {{ session.scenario.boundary_type|title }} scenario!</h1>
-      <a href="{% url 'history' %}">All sessions <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      <a href="{% url 'history' %}">{% translate "All sessions" %} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
     </div>
     <p>Take a moment to review your conversation and reflect on your experience. You could explore the feedback and write down your thoughts.</p>
   </header>
@@ -70,8 +70,8 @@
     <div class="review-reflection" role="group" aria-label="Reflection">
       <p class="small mb-0">The AI-generated feedback offers one perspective on your practice, not a definitive judgement. Consider what fits your context and what doesn't, and feel free to question or disagree with it.</p>
       <div class="review-tabs" role="tablist" aria-label="Reflection">
-        <button type="button" id="reflect-ai-tab" role="tab" aria-selected="true" aria-controls="reflect-ai-panel" data-reflection-tab>Reflect with AI</button>
-        <button type="button" id="notes-tab" role="tab" aria-selected="false" aria-controls="notes-panel" tabindex="-1" data-reflection-tab>My notes</button>
+        <button type="button" id="reflect-ai-tab" role="tab" aria-selected="true" aria-controls="reflect-ai-panel" data-reflection-tab>{% translate "Reflect with AI" %}</button>
+        <button type="button" id="notes-tab" role="tab" aria-selected="false" aria-controls="notes-panel" tabindex="-1" data-reflection-tab>{% translate "My notes" %}</button>
       </div>
       <section class="review-ai" id="reflect-ai-panel" role="tabpanel" aria-labelledby="reflect-ai-tab">
         <div class="reflection-chat" data-reflection-log role="log" aria-live="polite" tabindex="0">
@@ -83,25 +83,26 @@
           {% endfor %}
         </div>
         {% if session.reflection_attention_at %}<p role="alert">Reflection AI is unavailable. Your message has been saved. Please contact the researcher before continuing.</p>{% endif %}
+        {% if reflection_resources_unavailable %}<p role="status">{% translate "Chinese practice resources are being prepared." %}</p>{% endif %}
         <form method="post" action="{% url 'session_review' session.id %}" data-reflection-form>
-          <fieldset {% if session.reflection_attention_at %}disabled{% endif %}>
+          <fieldset {% if session.reflection_attention_at or reflection_resources_unavailable %}disabled{% endif %}>
           {% csrf_token %}<input type="hidden" name="action" value="reflect">
           <input type="hidden" name="request_id" value="{{ reflection_request_id }}">
-          <label class="visually-hidden" for="reflection-input">Ask or share your thoughts…</label>
-          <div class="review-input-row"><textarea id="reflection-input" name="content" rows="1" maxlength="12000" required placeholder="Ask or share your thoughts…"></textarea><button type="submit" class="btn peertrain-btn-primary review-reflection-send" aria-label="Send reflection"><i class="bi bi-send" aria-hidden="true"></i></button></div>
+          <label class="visually-hidden" for="reflection-input">{% translate "Ask or share your thoughts…" %}</label>
+          <div class="review-input-row"><textarea id="reflection-input" name="content" rows="1" maxlength="12000" required placeholder="{% translate "Ask or share your thoughts…" %}"></textarea><button type="submit" class="btn peertrain-btn-primary review-reflection-send" aria-label="{% translate "Send reflection" %}"><i class="bi bi-send" aria-hidden="true"></i></button></div>
           <p data-reflection-error role="alert"></p></fieldset>
         </form>
       </section>
       <section class="review-notes" id="notes-panel" role="tabpanel" aria-labelledby="notes-tab" hidden>
         <form method="post" action="{% url 'session_review' session.id %}" data-notes-form>
           {% csrf_token %}<input type="hidden" name="action" value="save_notes">
-          <label class="visually-hidden" for="review-notes">My notes</label>
+          <label class="visually-hidden" for="review-notes">{% translate "My notes" %}</label>
           <textarea id="review-notes" name="reflection_text" placeholder="Write down any thoughts, observations, or things you'd like to remember for future practice…">{{ reflection.reflection_text }}</textarea>
-          <div class="review-notes-actions"><button type="submit" class="btn peertrain-btn-primary">Save</button> <span role="status" data-notes-status></span></div>
+          <div class="review-notes-actions"><button type="submit" class="btn peertrain-btn-primary">{% translate "Save" %}</button> <span role="status" data-notes-status></span></div>
         </form>
       </section>
     </div>
   </div>
 </div>
 {% endblock %}
-{% block extra_scripts %}<script src="{% static 'js/review.js' %}?v=20261119-1"></script>{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/review.js' %}?v=20261211-1"></script>{% endblock %}

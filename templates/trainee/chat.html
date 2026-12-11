@@ -1,5 +1,5 @@
 {% extends "base_app.html" %}
-{% load static %}
+{% load i18n static %}
 
 {% block body_class %}peertrain-chat-page{% endblock %}
 {% block app_container_class %}peertrain-chat-page-container{% endblock %}
@@ -51,7 +51,7 @@
       <header class="peertrain-chat-header">
         <div class="peertrain-chat-heading">
           <div class="peertrain-chat-heading-copy">
-            <h1 id="peertrain-chat-title">{{ session.scenario.display_title }}</h1>
+            <h1 id="peertrain-chat-title">{{ session.display_title }}</h1>
           </div>
         </div>
 
@@ -62,7 +62,7 @@
             data-guidance-mobile-toggle
           >
             <i class="bi bi-info-circle" aria-hidden="true"></i>
-            <span class="peertrain-chat-action-label">View guidance</span>
+            <span class="peertrain-chat-action-label">{% translate "View guidance" %}</span>
           </button>
           <button
             type="button"
@@ -105,11 +105,11 @@
           {% csrf_token %}
           <div class="peertrain-chat-request-status peertrain-chat-request-error" data-chat-error role="alert" hidden>
             <span data-chat-error-text></span>
-            <button type="button" class="peertrain-chat-error-action" data-retry-opening hidden>Retry opening</button>
-            <a href="{% url 'chat' session.id %}" data-reload-conversation>Reload conversation</a>
+            <button type="button" class="peertrain-chat-error-action" data-retry-opening hidden>{% translate "Retry opening" %}</button>
+            <a href="{% url 'chat' session.id %}" data-reload-conversation>{% translate "Reload conversation" %}</a>
           </div>
           <div class="peertrain-chat-request-status peertrain-chat-request-notice" data-chat-notice role="status" hidden></div>
-          <label for="id_content" class="visually-hidden">Your response</label>
+          <label for="id_content" class="visually-hidden">{% translate "Your response" %}</label>
           {{ form.content }}
           {% if form.content.errors %}
             <div class="peertrain-chat-field-error">{{ form.content.errors|join:", " }}</div>
@@ -150,7 +150,7 @@
                 {% if user_turns < 1 %}hidden{% endif %}
                 {% if user_turns < 4 %}data-confirm-early="true"{% endif %}
               >
-                <span data-chat-finish-label>End session</span>
+                <span data-chat-finish-label>{% translate "End session" %}</span>
               </button>
               <button type="submit" name="action" value="send" class="peertrain-chat-send" data-chat-send {% if not can_send %}disabled{% endif %} aria-label="Send response">
                 <i class="bi bi-send" aria-hidden="true"></i>
@@ -169,7 +169,7 @@
               <span class="peertrain-typing-dot"></span>
               <span class="peertrain-typing-dot"></span>
               <span class="peertrain-typing-dot"></span>
-              <span class="peertrain-ai-responding-label" data-ai-responding-label>Responding</span>
+              <span class="peertrain-ai-responding-label" data-ai-responding-label>{% translate "Responding" %}</span>
             </div>
           </div>
         </article>
@@ -233,15 +233,15 @@
   </div>
   <p id="session-dialog-message" data-session-dialog-message></p>
   <div class="peertrain-session-dialog-actions">
-    <button type="button" class="btn peertrain-session-button-danger" data-session-leave hidden>Leave anyway</button>
-    <button type="button" class="btn peertrain-session-button-outline" data-session-continue autofocus>Continue session</button>
-    <button type="button" class="btn peertrain-btn-primary" data-session-confirm hidden>End session</button>
+    <button type="button" class="btn peertrain-session-button-danger" data-session-leave hidden>{% translate "Leave anyway" %}</button>
+    <button type="button" class="btn peertrain-session-button-outline" data-session-continue autofocus>{% translate "Continue session" %}</button>
+    <button type="button" class="btn peertrain-btn-primary" data-session-confirm hidden>{% translate "End session" %}</button>
   </div>
 </dialog>
 <dialog class="peertrain-session-dialog peertrain-completion-overlay" data-completion-overlay aria-labelledby="completion-title" aria-describedby="completion-description">
   <div class="spinner-border" aria-hidden="true"></div>
   <div role="status">
-    <h2 id="completion-title" class="fs-5">Preparing your session review...</h2>
+    <h2 id="completion-title" class="fs-5">{% translate "Preparing your session review..." %}</h2>
     <p id="completion-description">We're bringing together your conversation and feedback. This may take a moment.</p>
   </div>
 </dialog>
@@ -269,5 +269,5 @@
 {% endblock %}
 
 {% block extra_scripts %}
-  <script src="{% static 'js/chat.js' %}?v=20261110-2"></script>
+  <script src="{% static 'js/chat.js' %}?v=20261211-1"></script>
 {% endblock %}

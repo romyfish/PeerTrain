@@ -130,6 +130,7 @@ class Command(BaseCommand):
             "date_field": "start_time",
             "built_at": timezone.now().isoformat(),
             "session_ids": session_ids,
+            "session_languages": {session.pk: session.language for session in sessions},
             "copied_records": counts,
             "accounts": ["admin@university.ac.uk", User.DEMO_TRAINEE_EMAIL,
                          "teo.wang@university.ac.uk"],

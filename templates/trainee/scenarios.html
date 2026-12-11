@@ -1,12 +1,14 @@
 {% extends "base_app.html" %}
-{% load static %}
+{% load i18n static %}
 
 {% block content %}
 <div class="peertrain-section-header mb-4">
   <div>
-    <h1 class="h2 fw-bold text-dark mb-0">Scenario Selection</h1>
+    <h1 class="h2 fw-bold text-dark mb-0">{% translate "Scenario Selection" %}</h1>
   </div>
 </div>
+
+{% if show_unavailable_notice %}<p role="status">{% translate "Chinese practice resources are being prepared." %}</p>{% endif %}
 
 <div class="row g-4 peertrain-scenario-grid">
   {% for card in cards %}
@@ -18,15 +20,15 @@
           </div>
         {% endif %}
         <div class="peertrain-scenario-copy">
-          <h2 id="scenario-title-{{ card.scenario.id }}" class="peertrain-scenario-title">{{ card.meta.canonical_name }}</h2>
-          <p class="peertrain-scenario-context">{{ card.meta.practice_context }}</p>
-          <p class="peertrain-scenario-guidance">{{ card.meta.description }}</p>
+          <h2 id="scenario-title-{{ card.scenario.id }}" class="peertrain-scenario-title">{% if card.meta.canonical_name %}{{ card.meta.canonical_name }}{% elif card.scenario.boundary_type == "AGENCY" %}{% translate "Agency" %}{% elif card.scenario.boundary_type == "RELATIONSHIP" %}{% translate "Relationship" %}{% else %}{% translate "Safety" %}{% endif %}</h2>
+          {% if card.meta.practice_context %}<p class="peertrain-scenario-context">{{ card.meta.practice_context }}</p>{% endif %}
+          {% if card.meta.description %}<p class="peertrain-scenario-guidance">{{ card.meta.description }}</p>{% endif %}
         </div>
-        <form method="post" class="peertrain-scenario-form">
+        {% if card.available %}<form method="post" class="peertrain-scenario-form">
           {% csrf_token %}
           <input type="hidden" name="scenario_id" value="{{ card.scenario.id }}">
-          <button type="submit" class="btn peertrain-btn-primary peertrain-scenario-start">Start Scenario</button>
-        </form>
+          <button type="submit" class="btn peertrain-btn-primary peertrain-scenario-start">{% translate "Start Scenario" %}</button>
+        </form>{% endif %}
       </article>
     </div>
   {% endfor %}

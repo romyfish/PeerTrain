@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.forms import UserCreationForm
@@ -21,15 +22,15 @@ class StyledFormMixin:
 
 class LoginForm(StyledFormMixin, forms.Form):
     email = forms.EmailField(
-        label="Email",
+        label=_("Email"),
         widget=forms.EmailInput(
             attrs={"placeholder": "you@org.com", "autocomplete": "email"}
         ),
     )
     password = forms.CharField(
-        label="Password",
+        label=_("Password"),
         widget=forms.PasswordInput(
-            attrs={"placeholder": "Enter your password", "autocomplete": "current-password"}
+            attrs={"placeholder": _("Enter your password"), "autocomplete": "current-password"}
         ),
     )
 
@@ -45,7 +46,7 @@ class LoginForm(StyledFormMixin, forms.Form):
         if email and password:
             self.user = authenticate(self.request, username=email, password=password)
             if self.user is None:
-                raise forms.ValidationError("Incorrect email or password.")
+                raise forms.ValidationError(_("Incorrect email or password."))
         return cleaned_data
 
     @property
@@ -70,13 +71,13 @@ class BaseRegistrationForm(StyledFormMixin, UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["password1"].widget.attrs["placeholder"] = "Create a strong password"
-        self.fields["password2"].widget.attrs["placeholder"] = "Repeat your password"
+        self.fields["password2"].widget.attrs["placeholder"] = _("Repeat your password")
         self._apply_classes()
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
         if User.objects.filter(email=email).exists():
-            raise forms.ValidationError("An account with this email already exists.")
+            raise forms.ValidationError(_("An account with this email already exists."))
         return email
 
     def save(self, commit=True):
@@ -95,17 +96,17 @@ class BaseRegistrationForm(StyledFormMixin, UserCreationForm):
 
 class TraineeRegistrationForm(BaseRegistrationForm):
     full_name = forms.CharField(
-        label="Name",
+        label=_("Name"),
         widget=forms.TextInput(attrs={"placeholder": "Amy"}),
     )
     email = forms.EmailField(
-        label="Email",
+        label=_("Email"),
         widget=forms.EmailInput(attrs={"placeholder": "you@org.com"}),
     )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["password1"].widget.attrs["placeholder"] = "Create a password"
+        self.fields["password1"].widget.attrs["placeholder"] = _("Create a password")
         self.fields["password1"].help_text = ""
 
     def validate_password_for_user(self, user, password_field_name="password2"):

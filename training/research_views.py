@@ -62,12 +62,15 @@ def records(request, user_id=None, logs=False):
     if user_id is not None:
         selected = get_object_or_404(get_user_model(), pk=user_id)
         sessions = sessions.filter(user=selected)
+    language = request.GET.get('language', '')
+    if language in ('en', 'zh-hans'):
+        sessions = sessions.filter(language=language)
     sessions = sessions.order_by('user__email', '-start_time', '-id')
     if logs:
         sessions = sessions.prefetch_related('interaction_logs').filter(interaction_logs__isnull=False).distinct()
     context = _app_context(request, 'admin_logs' if logs else 'admin_records',
         'Interaction logs' if logs else 'Practice records', is_admin=True)
-    context.update(sessions=sessions, selected_user=selected, logs=logs)
+    context.update(sessions=sessions, selected_user=selected, logs=logs, selected_language=language)
     return render(request, 'admin/records.html', context)
 
 

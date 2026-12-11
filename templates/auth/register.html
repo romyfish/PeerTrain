@@ -1,13 +1,14 @@
 {% extends "base_public.html" %}
+{% load i18n %}
 
-{% block title %}Register | PeerTrain{% endblock %}
+{% block title %}{% translate "Register" %} | PeerTrain{% endblock %}
 
 {% block content %}
 <section class="container py-5">
   <div class="row justify-content-center">
     <div class="col-lg-6">
       <div class="text-center mb-4">
-        <h1 class="h2 fw-bold text-dark mb-0">Create your trainee account</h1>
+        <h1 class="h2 fw-bold text-dark mb-0">{% translate "Create your trainee account" %}</h1>
       </div>
       <div class="peertrain-card p-4 p-lg-5">
         <form method="post" class="d-grid gap-3">
@@ -35,12 +36,12 @@
             </div>
           </div>
           {% if form.non_field_errors %}<div class="text-danger small">{{ form.non_field_errors|join:", " }}</div>{% endif %}
-          <button type="submit" class="btn peertrain-btn-primary btn-lg">Create Account</button>
+          <button type="submit" class="btn peertrain-btn-primary btn-lg">{% translate "Create Account" %}</button>
         </form>
       </div>
       <p class="text-center text-muted small mt-4 mb-0">
-        Already have an account?
-        <a href="{% url 'login' %}" class="fw-semibold text-decoration-none">Log in</a>
+        {% translate "Already have an account?" %}
+        <a href="{% url 'login' %}" class="fw-semibold text-decoration-none">{% translate "Log in" %}</a>
       </p>
     </div>
   </div>

@@ -1,4 +1,5 @@
 (() => {
+  const gettext = window.gettext || (message => message);
   const accordionButtons = [...document.querySelectorAll('[data-review-toggle]')];
   const setExpanded = (button, expanded) => {
     const section = button.closest('section');
@@ -87,7 +88,7 @@
     article.className = `peertrain-chat-message peertrain-chat-message-${sender === 'AI' ? 'ai' : 'user'}`;
     if (sender === 'AI') {
       const image = document.createElement('img');
-      image.src = avatar; image.alt = 'Reflection AI'; image.className = 'reflection-avatar'; article.append(image);
+      image.src = avatar; image.alt = gettext('Reflection AI'); image.className = 'reflection-avatar'; article.append(image);
     }
     const bubble = document.createElement('div');
     bubble.className = 'peertrain-chat-message-bubble'; bubble.textContent = text;
@@ -106,7 +107,7 @@
     });
     let data;
     try { data = await response.json(); }
-    catch { throw new Error('The request could not be completed. Please reload and try again.'); }
+    catch { throw new Error(gettext('The request could not be completed. Please reload and try again.')); }
     if (!response.ok || !data.ok) {
       const error = new Error(data.error || 'Please try again.');
       error.data = data;
@@ -121,7 +122,7 @@
     status.classList.remove('is-saved');
     try {
       await post(notesForm); savedNotes = submitted;
-      status.textContent = notes.value === submitted ? 'Saved' : 'Unsaved changes';
+      status.textContent = notes.value === submitted ? gettext('Saved') : gettext('Unsaved changes');
       if (notes.value === submitted) {
         const icon = document.createElement('i'); icon.className = 'bi bi-check-circle'; icon.setAttribute('aria-hidden', 'true');
         status.prepend(icon); status.classList.add('is-saved');
@@ -145,7 +146,7 @@
     for (let index = 0; index < 3; index += 1) {
       const dot = document.createElement('span'); dot.className = 'peertrain-typing-dot'; dot.setAttribute('aria-hidden', 'true'); pendingBubble.append(dot);
     }
-    const label = document.createElement('span'); label.textContent = 'Responding'; pendingBubble.append(label);
+    const label = document.createElement('span'); label.textContent = gettext('Responding'); pendingBubble.append(label);
     log.append(pendingUser, pendingAi); log.setAttribute('aria-busy', 'true');
     input.value = ''; resizeInput(); log.scrollTop = log.scrollHeight;
     try {

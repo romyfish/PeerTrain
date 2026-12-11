@@ -68,6 +68,7 @@ class DeploymentTests(TestCase):
                 self.assertEqual(next(row[2] for row in accounts if row[0].startswith("teo.")), "TRAINEE")
             manifest = json.loads(output.with_suffix(".manifest.json").read_text())
             self.assertEqual(manifest["session_ids"], [included.pk])
+            self.assertEqual(manifest["session_languages"], {str(included.pk): included.language})
         # Building the artifact must not seed, delete, or reset source records.
         self.assertEqual(TrainingSession.objects.count(), 4)
         self.assertTrue(user_model.objects.filter(pk=other.pk).exists())

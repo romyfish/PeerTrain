@@ -1,7 +1,8 @@
 {% extends "base_app.html" %}
 {% block content %}
+<p>Session language · {{ session.get_language_display }}</p>
 <h1>Session {{ session.id }} — {{ session.user.full_name_or_email }}</h1>
-<p>{{ session.scenario.display_title }} · {{ session.get_persona_display }} · {{ session.start_time|date:"Y-m-d H:i:s T" }} · {{ session.get_status_display }}</p>
+<p>{{ session.display_title }} · {{ session.get_persona_display }} · {{ session.start_time|date:"Y-m-d H:i:s T" }} · {{ session.get_status_display }}</p>
 {% if session.failure_category %}<p>Internal failure category: {{ session.failure_category }} · Paused at {{ session.paused_at|date:"Y-m-d H:i:s T" }}</p>{% endif %}
 {% if session.review_attention_at %}<p>Session Review requires researcher attention since {{ session.review_attention_at|date:"Y-m-d H:i:s T" }}.</p>{% endif %}
 {% if session.reflection_attention_at %}<p>Reflection AI requires researcher attention since {{ session.reflection_attention_at|date:"Y-m-d H:i:s T" }}.</p>{% endif %}

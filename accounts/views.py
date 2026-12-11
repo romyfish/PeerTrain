@@ -3,6 +3,7 @@ from django.conf import settings
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.utils.translation import gettext as _
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import AdminRegistrationForm, LoginForm, TraineeRegistrationForm
@@ -52,7 +53,7 @@ def register_view(request):
             user = form.save()
             messages.success(
                 request,
-                f"Your trainee account for {user.full_name_or_email} has been created. Please sign in.",
+                _("Your trainee account for %(name)s has been created. Please sign in.") % {"name": user.full_name_or_email},
             )
             return redirect("login")
     else:
@@ -83,5 +84,5 @@ def admin_register_view(request):
 @login_required
 def logout_view(request):
     logout(request)
-    messages.info(request, "You have been signed out.")
+    messages.info(request, _("You have been signed out."))
     return redirect("landing")

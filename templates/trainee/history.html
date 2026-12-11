@@ -1,5 +1,5 @@
 {% extends "base_app.html" %}
-{% load static %}
+{% load i18n static %}
 
 {% block extra_head %}
   <link href="{% static 'css/learning.css' %}?v=20261111-1" rel="stylesheet">
@@ -8,7 +8,7 @@
 {% block content %}
 <div class="peertrain-learning-page">
   <header class="mb-4">
-    <h1 class="mb-0">History</h1>
+    <h1 class="mb-0">{% translate "History" %}</h1>
   </header>
   <div class="peertrain-history-layout">
     <aside class="peertrain-boundary-filters">
@@ -19,7 +19,7 @@
         {% if not selected_boundary %}aria-current="page"{% endif %}
       >
         <i class="bi bi-collection"></i>
-        <span>All sessions</span>
+        <span>{% translate "All sessions" %}</span>
         <strong>{{ all_session_count }}</strong>
       </a>
       {% for boundary_filter in boundary_filters %}

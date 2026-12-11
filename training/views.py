@@ -12,9 +12,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from accounts.decorators import role_required
-from training.content import boundary_framework_for, practice_guidance_for, scenario_map_by_boundary
+from training.content import boundary_framework_for
+from training.localization import (CHINESE, ENGLISH, practice_guidance, practice_ready,
+    scenario_cards, session_scenario)
 from training.prompts import ROLEPLAY_SCENARIOS
 from training.forms import ChatMessageForm
 from training.models import FeedbackReviewItem, Message, PlatformSetting, Reflection, Scenario, TrainingSession, TurnAssessment
@@ -44,9 +47,9 @@ def _sidebar_items(user=None, is_admin=False):
         ]
 
     return [
-        {"label": "Home", "url": reverse("landing"), "name": "landing", "icon": "bi-house-door-fill"},
-        {"label": "Scenarios", "url": reverse("scenarios"), "name": "scenarios", "icon": "bi-book-fill"},
-        {"label": "History", "url": reverse("history"), "name": "history", "icon": "bi-clock-history"},
+        {"label": _("Home"), "url": reverse("landing"), "name": "landing", "icon": "bi-house-door-fill"},
+        {"label": _("Scenarios"), "url": reverse("scenarios"), "name": "scenarios", "icon": "bi-book-fill"},
+        {"label": _("History"), "url": reverse("history"), "name": "history", "icon": "bi-clock-history"},
     ]
 
 
@@ -57,10 +60,6 @@ def _app_context(request, current_page, title, is_admin=False):
         "sidebar_items": _sidebar_items(user=request.user, is_admin=is_admin),
         "sidebar_theme": "admin" if is_admin else "trainee",
     }
-
-
-def _scenario_meta_map():
-    return scenario_map_by_boundary()
 
 
 def _paused_result():
@@ -100,7 +99,7 @@ def _process_chat_turn(session, content, max_exchanges, *, user_response_source=
         if session.status == 'PAUSED':
             return _paused_result()
         if session.status != 'IN_PROGRESS':
-            return {"ok": False, "status": 409, "code": "session_complete", "error": "This session has ended."}
+            return {"ok": False, "status": 409, "code": "session_complete", "error": _("This session has ended.")}
         if request_id:
             if Message.objects.filter(request_id=request_id).exclude(session=session).exists():
                 return {'ok': False, 'status': 400, 'code': 'invalid_request', 'error': 'Invalid message request.'}
@@ -256,7 +255,7 @@ def _chat_json_success(request, session, result, max_exchanges, notice=""):
 @role_required("TRAINEE")
 def dashboard_view(request):
     snapshot = progress_snapshot(request.user)
-    context = _app_context(request, "dashboard", "Home")
+    context = _app_context(request, "dashboard", _("Home"))
     context.update(
         {
             "snapshot": snapshot,
@@ -271,7 +270,8 @@ def dashboard_view(request):
 @role_required("TRAINEE")
 def scenarios_view(request):
     scenarios = list(Scenario.objects.filter(is_active=True, boundary_type__in=ROLEPLAY_SCENARIOS))
-    meta_map = _scenario_meta_map()
+    language = request.LANGUAGE_CODE
+    meta_map = scenario_cards(language)
     scenario_order = {
         boundary_type: meta.get("order", 99)
         for boundary_type, meta in meta_map.items()
@@ -285,9 +285,13 @@ def scenarios_view(request):
 
     if request.method == "POST":
         scenario = get_object_or_404(Scenario, pk=request.POST.get("scenario_id"), is_active=True, boundary_type__in=ROLEPLAY_SCENARIOS)
+        if not practice_ready(language, scenario.boundary_type):
+            return _practice_unavailable(request)
         session = TrainingSession.objects.create(
             user=request.user,
             scenario=scenario,
+            language=language,
+            persona="pso" if language == CHINESE else "",
         )
         # 先进入聊天页，再由页面异步请求 AI 开场，避免模型延迟阻塞页面跳转。
         return redirect("chat", session_id=session.id)
@@ -296,12 +300,23 @@ def scenarios_view(request):
         {
             "scenario": scenario,
             "meta": meta_map.get(scenario.boundary_type, {}),
+            "available": practice_ready(language, scenario.boundary_type),
         }
         for scenario in scenarios
     ]
-    context = _app_context(request, "scenarios", "Scenario Selection")
-    context.update({"cards": cards})
+    context = _app_context(request, "scenarios", _("Scenario Selection"))
+    context.update({"cards": cards, "show_unavailable_notice": language == CHINESE and any(not card["available"] for card in cards)})
     return render(request, "trainee/scenarios.html", context)
+
+
+def _practice_unavailable(request, session=None):
+    message = _("Chinese practice resources are being prepared.")
+    if _is_ajax_chat_request(request):
+        return _chat_json_error(message, 503, code="practice_resources_unavailable", can_send=False)
+    context = _app_context(request, "scenarios", _("Practice unavailable"))
+    context.update(unavailable_message=message, session=session,
+                   chat_messages=session.messages.all() if session else ())
+    return render(request, "trainee/practice_unavailable.html", context, status=503)
 
 
 @login_required
@@ -318,7 +333,7 @@ def chat_view(request, session_id):
             if request.POST.get("action") == "finish":
                 return JsonResponse({"ok": True, "review_url": reverse("session_review", args=[session.id])})
             return _chat_json_error(
-                "This session has already been completed.",
+                _("This session has already been completed."),
                 409,
                 code="session_complete",
                 can_send=False,
@@ -328,9 +343,20 @@ def chat_view(request, session_id):
     if session.scenario.boundary_type not in ROLEPLAY_SCENARIOS:
         raise Http404("This scenario is not available for practice.")
 
+    demo_allowed = session.language == ENGLISH and _test_reply_tools(request.user)
+    if session.language == CHINESE and request.method == "POST":
+        action = request.POST.get("action")
+        if action in {"prepare_auto_reply", "auto_helpful", "auto_unhelpful"} or request.POST.get("generated_response_source"):
+            return _chat_json_error(_("Demo replies are unavailable for Chinese sessions."), 403,
+                                    code="test_reply_forbidden")
+        if action == "select_persona":
+            return _chat_json_error(_("Chinese sessions use the PSO persona."), 400)
+    if not practice_ready(session.language, session.scenario.boundary_type):
+        return _practice_unavailable(request, session)
+
     settings_obj = PlatformSetting.get_solo()
     form = ChatMessageForm()
-    scenario_meta = _scenario_meta_map().get(session.scenario.boundary_type, {})
+    scenario_meta = session_scenario(session)
 
     if request.method == "POST":
         session.refresh_from_db()
@@ -339,16 +365,16 @@ def chat_view(request, session_id):
         if session.status == 'PAUSED':
             return _chat_json_error(PAUSE_TITLE + "\n" + PAUSE_MESSAGE, 409, code='session_paused', can_send=False, session=session, request=request)
         if session.status != 'IN_PROGRESS':
-            return _chat_json_error('This session has ended.', 409, code='session_complete', can_send=False)
+            return _chat_json_error(_('This session has ended.'), 409, code='session_complete', can_send=False)
         action = request.POST.get("action", "send")
         if session.processing:
-            return _chat_json_error('A request is already being processed. Please contact the researcher if it remains pending.', 409, code='turn_pending', can_send=False)
+            return _chat_json_error(_('A request is already being processed. Please contact the researcher if it remains pending.'), 409, code='turn_pending', can_send=False)
         if action == "finish":
             user_turns = session.messages.filter(
                 sender_type=Message.SenderTypes.USER,
             ).count()
             if user_turns < 1:
-                error = "Reply at least once before ending this session."
+                error = _("Reply at least once before ending this session.")
                 if is_ajax:
                     return _chat_json_error(
                         error,
@@ -363,7 +389,7 @@ def chat_view(request, session_id):
                 if session.status == 'COMPLETED' and is_ajax:
                     return JsonResponse({"ok": True, "review_url": reverse("session_review", args=[session.id])})
                 if session.status != 'IN_PROGRESS' or session.processing:
-                    return _chat_json_error('This session cannot advance.', 409, can_send=False)
+                    return _chat_json_error(_('This session cannot advance.'), 409, can_send=False)
                 latest = session.messages.last()
                 if latest and latest.sender_type == 'USER':
                     return _chat_json_error('A turn needs researcher attention.', 409, can_send=False)
@@ -387,7 +413,7 @@ def chat_view(request, session_id):
                 "ok": True, "name": session.character["name"],
                 "portrait": static(session.character["portrait"]),
                 "guidance_html": render_to_string('trainee/includes/practice_guidance.html',
-                    {'guidance': practice_guidance_for(session)}, request=request),
+                    {'guidance': practice_guidance(session)}, request=request),
                 "boundary_coach_html": render_to_string('trainee/includes/boundary_coach_live.html',
                     {**state, 'session': session}, request=request),
             })
@@ -444,7 +470,7 @@ def chat_view(request, session_id):
             return redirect("chat", session_id=session.id)
 
         if action == "prepare_auto_reply":
-            if not _test_reply_tools(request.user):
+            if not demo_allowed:
                 return _chat_json_error(
                     "Quick test replies are only available for the Alex Chen demo account.",
                     403,
@@ -490,7 +516,7 @@ def chat_view(request, session_id):
             return _chat_prepared_reply_json(prepared_reply)
 
         if action in {"auto_helpful", "auto_unhelpful"}:
-            if not _test_reply_tools(request.user):
+            if not demo_allowed:
                 error = "Quick test replies are only available for the Alex Chen demo account."
                 if is_ajax:
                     return _chat_json_error(error, 403, code="test_reply_forbidden")
@@ -563,7 +589,7 @@ def chat_view(request, session_id):
                 Message.ResponseSources.OPENAI,
                 Message.ResponseSources.GEMINI,
             }
-            if _test_reply_tools(request.user) and generated_source in allowed_generated_sources:
+            if demo_allowed and generated_source in allowed_generated_sources:
                 user_response_source = generated_source
             result = _process_chat_turn(
                 session,
@@ -593,27 +619,27 @@ def chat_view(request, session_id):
                 messages.warning(request, result["notice"])
             return redirect("chat", session_id=session.id)
         if is_ajax:
-            error = form.errors.get("content", ["Reply could not be empty."])[0]
+            error = form.errors.get("content", [_("Reply could not be empty.")])[0]
             return _chat_json_error(str(error), 400, code="invalid_message")
 
     live_state = _chat_live_state(session, settings_obj.max_exchanges_per_session)
     if session.status != 'IN_PROGRESS' or session.processing:
         form.fields['content'].widget.attrs['disabled'] = True
     needs_roleplay_opening = session.status == 'IN_PROGRESS' and not session.processing and not session.messages.exists()
-    context = _app_context(request, "chat", "Role-play Chat")
+    context = _app_context(request, "chat", _("Role-play Chat"))
     context.update(
         {
             "session": session,
             "chat_messages": session.messages.all(),
             "form": form,
             "scenario_meta": scenario_meta,
-            "guidance": practice_guidance_for(session),
-            "show_test_reply_tools": _test_reply_tools(request.user),
+            "guidance": practice_guidance(session),
+            "show_test_reply_tools": demo_allowed,
             "practice_pending": session.processing,
             "practice_paused": session.status == "PAUSED",
             "needs_roleplay_opening": needs_roleplay_opening,
-            "needs_persona_selection": needs_roleplay_opening and not session.persona,
-            "roleplay_scenario": ROLEPLAY_SCENARIOS[session.scenario.boundary_type],
+            "needs_persona_selection": needs_roleplay_opening and session.language == ENGLISH and not session.persona,
+            "roleplay_scenario": ROLEPLAY_SCENARIOS[session.scenario.boundary_type] if session.language == ENGLISH else None,
             **live_state,
         }
     )
@@ -642,11 +668,14 @@ def session_review_view(request, session_id):
     )
     if session.status != TrainingSession.Statuses.COMPLETED:
         return redirect("chat", session_id=session.id)
-    feedback = generate_feedback(session)
+    resources_ready = session.language == ENGLISH or practice_ready(session.language, session.scenario.boundary_type)
+    feedback = generate_feedback(session) if resources_ready else getattr(session, "feedback", None)
     ensure_reflection_opening(session)
     if request.method == "POST":
         action = request.POST.get("action", "save_notes")
         if action == "reflect":
+            if not resources_ready:
+                return _practice_unavailable(request, session)
             content = request.POST.get("content", "").strip()
             try:
                 request_id = uuid.UUID(request.POST.get("request_id", ""))
@@ -663,12 +692,12 @@ def session_review_view(request, session_id):
                 return JsonResponse({"ok": False, "error": "Reflection AI is unavailable. Please contact the researcher before continuing."}, status=503)
             return JsonResponse({"ok": True, "messages": list(session.reflection_messages.values("sender_type", "content"))})
         if action != "save_notes":
-            return JsonResponse({"ok": False, "error": "Unknown review action."}, status=400)
+            return JsonResponse({"ok": False, "error": _("Unknown review action.")}, status=400)
         Reflection.objects.update_or_create(session=session, defaults={"reflection_text": request.POST.get("reflection_text", "")})
         recalculate_user_progress(request.user)
         if _is_ajax_chat_request(request):
-            return JsonResponse({"ok": True, "confirmation": "Saved"})
-        messages.success(request, "Saved")
+            return JsonResponse({"ok": True, "confirmation": _("Saved")})
+        messages.success(request, _("Saved"))
         return redirect("session_review", session_id=session.id)
     examples = list(feedback.review_items.all()) if feedback else []
     from training.services.review import review_timeline
@@ -681,12 +710,13 @@ def session_review_view(request, session_id):
         if count:
             alternative_turns.append(turn)
             alternative_count += count
-    context = _app_context(request, "history", "Session Review")
+    context = _app_context(request, "history", _("Session Review"))
     context.update(session=session, feedback=feedback, timeline=timeline, examples=examples,
+        reflection_resources_unavailable=not resources_ready,
         alternative_turns=alternative_turns, alternative_count=alternative_count,
         reflection=getattr(session, "reflection", None),
         reflection_messages=session.reflection_messages.all(), reflection_request_id=uuid.uuid4(),
-        scenario_meta=_scenario_meta_map().get(session.scenario.boundary_type, {}))
+        scenario_meta=session_scenario(session))
     return render(request, "trainee/session_review.html", context)
 
 
@@ -708,7 +738,7 @@ def history_view(request):
         "safety": FeedbackReviewItem.BoundaryKeys.SAFETY,
     }
     for session in all_sessions:
-        session.history_title = session.scenario.display_title
+        session.history_title = session.display_title
         boundary_keys = set()
         dimension_key = boundary_framework_for(
             session.scenario.boundary_type
@@ -754,7 +784,7 @@ def history_view(request):
         ),
         "All sessions",
     )
-    context = _app_context(request, "history", "History")
+    context = _app_context(request, "history", _("History"))
     context.update(
         {
             "sessions": sessions,

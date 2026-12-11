@@ -10,6 +10,7 @@ from django.urls import reverse
 
 
 BROWSER = next((str(path) for path in (
+    Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
     Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"),
     Path("C:/Program Files/Google/Chrome/Application/chrome.exe"),
 ) if path.exists()), None)

@@ -1,0 +1,332 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PeerTrain\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 12:31+0000\n"
+"PO-Revision-Date: 2026-12-11 20:00+0800\n"
+"Last-Translator: PeerTrain contributors\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: accounts/forms.py:25 accounts/forms.py:103
+msgid "Email"
+msgstr "电子邮箱"
+
+#: accounts/forms.py:31
+msgid "Password"
+msgstr "密码"
+
+#: accounts/forms.py:33
+msgid "Enter your password"
+msgstr "输入密码"
+
+#: accounts/forms.py:49
+msgid "Incorrect email or password."
+msgstr "电子邮箱或密码不正确。"
+
+#: accounts/forms.py:74
+msgid "Repeat your password"
+msgstr "再次输入密码"
+
+#: accounts/forms.py:80
+msgid "An account with this email already exists."
+msgstr "该电子邮箱已注册。"
+
+#: accounts/forms.py:99
+msgid "Name"
+msgstr "姓名"
+
+#: accounts/forms.py:109
+msgid "Create a password"
+msgstr "设置密码"
+
+#: accounts/views.py:56
+#, python-format
+msgid "Your trainee account for %(name)s has been created. Please sign in."
+msgstr "%(name)s，你的学员账号已创建，请登录。"
+
+#: accounts/views.py:87
+msgid "You have been signed out."
+msgstr "你已退出登录。"
+
+#: templates/auth/login.html:4 templates/auth/login.html:28
+msgid "Log In"
+msgstr "登录"
+
+#: templates/auth/login.html:11
+msgid "Welcome back"
+msgstr "欢迎回来"
+
+#: templates/auth/login.html:32
+msgid "Demo accounts"
+msgstr "演示账号"
+
+#: templates/auth/login.html:39
+msgid "Don't have an account?"
+msgstr "还没有账号？"
+
+#: templates/auth/login.html:40
+msgid "Register here"
+msgstr "立即注册"
+
+#: templates/auth/register.html:4
+msgid "Register"
+msgstr "注册"
+
+#: templates/auth/register.html:11
+msgid "Create your trainee account"
+msgstr "创建学员账号"
+
+#: templates/auth/register.html:39
+msgid "Create Account"
+msgstr "创建账号"
+
+#: templates/auth/register.html:43
+msgid "Already have an account?"
+msgstr "已有账号？"
+
+#: templates/auth/register.html:44 templates/includes/top_navigation.html:94
+msgid "Log in"
+msgstr "登录"
+
+#: templates/includes/top_navigation.html:13
+#: templates/includes/top_navigation.html:28
+msgid "Primary navigation"
+msgstr "主导航"
+
+#: templates/includes/top_navigation.html:16 training/views.py:50
+#: training/views.py:258
+msgid "Home"
+msgstr "首页"
+
+#: templates/includes/top_navigation.html:20
+#: templates/trainee/practice_unavailable.html:9 training/views.py:51
+msgid "Scenarios"
+msgstr "情景"
+
+#: templates/includes/top_navigation.html:24 templates/trainee/history.html:11
+#: training/views.py:52 training/views.py:787
+msgid "History"
+msgstr "历史记录"
+
+#: templates/includes/top_navigation.html:75
+#: templates/includes/top_navigation.html:138
+msgid "Log out"
+msgstr "退出登录"
+
+#: templates/includes/top_navigation.html:88
+msgid "Open navigation menu"
+msgstr "打开导航菜单"
+
+#: templates/includes/top_navigation.html:110
+msgid "Menu"
+msgstr "菜单"
+
+#: templates/includes/top_navigation.html:112
+msgid "Close navigation menu"
+msgstr "关闭导航菜单"
+
+#: templates/includes/top_navigation.html:115
+msgid "Mobile primary navigation"
+msgstr "移动端主导航"
+
+#: templates/public/landing.html:13
+msgid "Welcome"
+msgstr "欢迎"
+
+#: templates/public/landing.html:17
+msgid "Start Training"
+msgstr "开始训练"
+
+#: templates/public/landing.html:22
+msgid "How PeerTrain works"
+msgstr "如何使用 PeerTrain"
+
+#: templates/public/landing.html:26
+msgid "Practise"
+msgstr "练习"
+
+#: templates/public/landing.html:31
+msgid "Get feedback"
+msgstr "获取反馈"
+
+#: templates/public/landing.html:36
+msgid "Reflect"
+msgstr "反思"
+
+#: templates/public/landing.html:43
+msgid "About this research"
+msgstr "关于本研究"
+
+#: templates/public/landing.html:59
+msgid "Research prototype · 2026"
+msgstr "研究原型 · 2026"
+
+#: templates/trainee/chat.html:65
+msgid "View guidance"
+msgstr "查看指引"
+
+#: templates/trainee/chat.html:108
+msgid "Retry opening"
+msgstr "重新尝试开始对话"
+
+#: templates/trainee/chat.html:109
+msgid "Reload conversation"
+msgstr "重新加载对话"
+
+#: templates/trainee/chat.html:112 training/forms.py:7
+msgid "Your response"
+msgstr "你的回复"
+
+#: templates/trainee/chat.html:153 templates/trainee/chat.html:238
+msgid "End session"
+msgstr "结束练习"
+
+#: templates/trainee/chat.html:172
+msgid "Responding"
+msgstr "正在回复"
+
+#: templates/trainee/chat.html:236
+msgid "Leave anyway"
+msgstr "仍要离开"
+
+#: templates/trainee/chat.html:237
+#, fuzzy
+#| msgid "End session"
+msgid "Continue session"
+msgstr "结束练习"
+
+#: templates/trainee/chat.html:244
+msgid "Preparing your session review..."
+msgstr "正在准备练习回顾…"
+
+#: templates/trainee/dashboard.html:15 templates/trainee/dashboard.html:28
+#: templates/trainee/dashboard.html:31
+msgid "Overview"
+msgstr "概览"
+
+#: templates/trainee/dashboard.html:21 templates/trainee/dashboard.html:33
+#: templates/trainee/dashboard.html:201
+msgid "Recent sessions"
+msgstr "近期练习"
+
+#: templates/trainee/dashboard.html:50
+msgid "Start training"
+msgstr "开始训练"
+
+#: templates/trainee/dashboard.html:203
+msgid "View history"
+msgstr "查看历史记录"
+
+#: templates/trainee/history.html:22 templates/trainee/session_review.html:15
+msgid "All sessions"
+msgstr "所有练习"
+
+#: templates/trainee/scenarios.html:7 training/views.py:307
+msgid "Scenario Selection"
+msgstr "选择情景"
+
+#: templates/trainee/scenarios.html:11 templates/trainee/session_review.html:86
+#: training/views.py:313
+msgid "Chinese practice resources are being prepared."
+msgstr "中文练习资源正在准备中。"
+
+#: templates/trainee/scenarios.html:23
+msgid "Agency"
+msgstr "自主性"
+
+#: templates/trainee/scenarios.html:23
+msgid "Relationship"
+msgstr "关系"
+
+#: templates/trainee/scenarios.html:23
+msgid "Safety"
+msgstr "安全"
+
+#: templates/trainee/scenarios.html:30
+msgid "Start Scenario"
+msgstr "开始情景练习"
+
+#: templates/trainee/session_review.html:73
+msgid "Reflect with AI"
+msgstr "与 AI 一起反思"
+
+#: templates/trainee/session_review.html:74
+#: templates/trainee/session_review.html:99
+msgid "My notes"
+msgstr "我的笔记"
+
+#: templates/trainee/session_review.html:91
+#: templates/trainee/session_review.html:92
+msgid "Ask or share your thoughts…"
+msgstr "提问或分享你的想法…"
+
+#: templates/trainee/session_review.html:92
+msgid "Send reflection"
+msgstr "发送反思"
+
+#: templates/trainee/session_review.html:101
+msgid "Save"
+msgstr "保存"
+
+#: training/forms.py:11
+msgid "Message the AI help-seeker..."
+msgstr "向 AI 求助者发送消息…"
+
+#: training/views.py:102 training/views.py:368
+msgid "This session has ended."
+msgstr "本次练习已结束。"
+
+#: training/views.py:316
+msgid "Practice unavailable"
+msgstr "暂无法练习"
+
+#: training/views.py:336
+msgid "This session has already been completed."
+msgstr "本次练习已完成。"
+
+#: training/views.py:350
+msgid "Demo replies are unavailable for Chinese sessions."
+msgstr "中文练习暂不提供演示回复。"
+
+#: training/views.py:353
+msgid "Chinese sessions use the PSO persona."
+msgstr "中文练习使用 PSO 角色。"
+
+#: training/views.py:371
+msgid ""
+"A request is already being processed. Please contact the researcher if it "
+"remains pending."
+msgstr "正在处理请求。如果长时间未完成，请联系研究人员。"
+
+#: training/views.py:377
+msgid "Reply at least once before ending this session."
+msgstr "请至少回复一次，再结束练习。"
+
+#: training/views.py:392
+msgid "This session cannot advance."
+msgstr "本次练习暂时无法继续。"
+
+#: training/views.py:622
+msgid "Reply could not be empty."
+msgstr "回复不能为空。"
+
+#: training/views.py:629
+msgid "Role-play Chat"
+msgstr "角色扮演对话"
+
+#: training/views.py:695
+msgid "Unknown review action."
+msgstr "无法识别此操作。"
+
+#: training/views.py:699 training/views.py:700
+msgid "Saved"
+msgstr "已保存"
+
+#: training/views.py:713
+msgid "Session Review"
+msgstr "练习回顾"

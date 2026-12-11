@@ -1,4 +1,5 @@
 (() => {
+  const gettext = window.gettext || (message => message);
   const app = document.querySelector("[data-chat-app]");
   if (!app) return;
 
@@ -137,7 +138,7 @@
     const time = document.createElement("time");
     time.className = "peertrain-chat-message-time";
     if (isGeneratedReply) {
-      time.textContent = "Preparing test reply";
+      time.textContent = gettext("Preparing test reply");
     } else {
       showUserMessageTime(time);
     }
@@ -148,7 +149,7 @@
     return article;
   };
 
-  const createPendingAiMessage = (label = "Responding") => {
+  const createPendingAiMessage = (label = gettext("Responding")) => {
     if (!chatLog || !pendingTemplate) return null;
     const fragment = pendingTemplate.content.cloneNode(true);
     const pendingMessage = fragment.querySelector("[data-pending-ai]");
@@ -181,7 +182,7 @@
       finishButton.dataset.confirmEarly = currentUserTurns < 4 ? "true" : "false";
     }
     if (finishLabel) {
-      finishLabel.textContent = "End session";
+      finishLabel.textContent = gettext("End session");
     }
   };
 
@@ -304,7 +305,7 @@
       });
     } catch (networkError) {
       throw chatRequestError(
-        "The connection was interrupted. Your message was not retried automatically.",
+        gettext("The connection was interrupted. Your message was not retried automatically."),
         "network_error",
       );
     }
@@ -323,14 +324,14 @@
     if (!payload) {
       if (response.redirected || response.url.includes("/login/")) {
         throw chatRequestError(
-          "Your login session has expired. Reload the page and sign in again.",
+          gettext("Your login session has expired. Reload the page and sign in again."),
           "authentication_required",
           response.status,
         );
       }
       if (response.status === 403) {
         throw chatRequestError(
-          "The security token has expired. Reload the conversation before trying again.",
+          gettext("The security token has expired. Reload the conversation before trying again."),
           "csrf_failed",
           response.status,
         );
@@ -400,7 +401,7 @@
     updateBoundaryCoach(payload.boundary_coach_html, payload.boundary_score);
     showNotice(joinedNotices(notice, payload.notice));
     if (!canSend) {
-      showNotice("Maximum exchanges reached. End session to review your feedback.");
+      showNotice(gettext("Maximum exchanges reached. End session to review your feedback."));
     }
   };
 
@@ -408,7 +409,7 @@
     if (!chatForm || requestPending || !needsOpening) return;
     clearError();
     showNotice("");
-    const pendingAi = createPendingAiMessage("Joining the conversation");
+    const pendingAi = createPendingAiMessage(gettext("Joining the conversation"));
     setControlsDisabled(true);
     scrollToLatest("smooth");
 
@@ -425,7 +426,7 @@
       pendingAi?.remove();
       console.error("PeerTrain opening request failed", error);
       showError(
-        error.message || "The AI help-seeker could not start the conversation.",
+        error.message || gettext("The AI help-seeker could not start the conversation."),
         { retryOpening: true },
       );
     } finally {
@@ -455,7 +456,7 @@
       pendingUser?.remove();
       pendingAi?.remove();
       console.error("PeerTrain send request failed", error);
-      showError(error.message || "The message could not be sent.");
+      showError(error.message || gettext("The message could not be sent."));
     } finally {
       setControlsDisabled(false);
       updateJumpToLatest();
@@ -537,23 +538,21 @@
     const earlyEnding = ending && currentUserTurns < 4;
     sessionDialog.dataset.mode = ending ? (earlyEnding ? "early" : "end") : "navigation";
     document.querySelector("[data-session-dialog-title]").textContent = ending
-      ? (currentUserTurns < 4 ? "End this session early?" : "End this session?")
-      : "Session in progress";
+      ? (currentUserTurns < 4 ? gettext("End this session early?") : gettext("End this session?"))
+      : gettext("Session in progress");
     const dialogMessage = document.querySelector("[data-session-dialog-message]");
     dialogMessage.textContent = ending
       ? (currentUserTurns < 4
-        ? "If you end the practice now, you can still review your conversation, but the feedback may be based on limited evidence."
-        : "If you're sure you've finished your practice, we'll prepare your session review next.")
-      : "Your practice session hasn't ended yet. Leaving now may interrupt your session and lose the full session review.\n\nPlease select End session before leaving.";
+        ? gettext("If you end the practice now, you can still review your conversation, but the feedback may be based on limited evidence.")
+        : gettext("If you're sure you've finished your practice, we'll prepare your session review next."))
+      : "";
     if (!ending) {
       const emphasis = document.createElement("strong");
       emphasis.className = "peertrain-session-dialog-emphasis";
-      emphasis.textContent = "End session";
-      dialogMessage.replaceChildren(
-        "Your practice session hasn't ended yet. Leaving now may interrupt your session and lose the full session review.\n\nPlease select ",
-        emphasis,
-        " before leaving.",
-      );
+      emphasis.textContent = gettext("End session");
+      const warning = gettext("Your practice session hasn't ended yet. Leaving now may interrupt your session and lose the full session review.\n\nPlease select %(end)s before leaving.");
+      const [before, after] = warning.split("%(end)s");
+      dialogMessage.replaceChildren(before, emphasis, after);
     }
     confirmCompletion.hidden = !ending;
     leaveAnyway.hidden = ending;
@@ -624,7 +623,7 @@
       const payload = await requestChatJson(data);
       const reviewUrl = new URL(payload.review_url, window.location.href);
       if (!payload.review_url || reviewUrl.origin !== window.location.origin) {
-        throw new Error("The review address was unavailable. Please try End session again.");
+        throw new Error(gettext("The review address was unavailable. Please try End session again."));
       }
       // Keep the overlay open throughout the review page's server render.
       sessionCompleted = true;
@@ -657,11 +656,11 @@
       return;
     }
     if (needsOpening) {
-      showError("Wait for the AI help-seeker to join before replying.", { retryOpening: true });
+      showError(gettext("Wait for the AI help-seeker to join before replying."), { retryOpening: true });
       return;
     }
     if (!canSend) {
-      showError("Maximum exchanges reached. End session to review your feedback.");
+      showError(gettext("Maximum exchanges reached. End session to review your feedback."));
       return;
     }
     clearError();
@@ -674,7 +673,7 @@
 
     const typedContent = composer?.value.trim() || "";
     if (!typedContent) {
-      showError("Reply could not be empty.", { showReload: false });
+      showError(gettext("Reply could not be empty."), { showReload: false });
       composer?.focus();
       return;
     }

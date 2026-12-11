@@ -1,5 +1,5 @@
 {% extends "base_public.html" %}
-{% load static %}
+{% load i18n static %}
 
 {% block title %}PeerTrain{% endblock %}
 
@@ -10,37 +10,37 @@
 {% block content %}
 <div class="peertrain-landing">
   <section class="peertrain-landing-hero" aria-labelledby="welcome-title">
-    <h1 id="welcome-title">Welcome</h1>
+    <h1 id="welcome-title">{% translate "Welcome" %}</h1>
     <p>PeerTrain is an AI-assisted training tool designed to help peer supporters practise challenging conversations and reflect on their approaches.</p>
     <p>Through simulated role-play and feedback, explore different ways of supporting others while maintaining connection and navigating boundaries.</p>
     <a href="{% url 'scenarios' %}" class="btn peertrain-btn-primary btn-lg">
-      Start Training <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      {% translate "Start Training" %} <i class="bi bi-arrow-right" aria-hidden="true"></i>
     </a>
   </section>
 
   <section class="peertrain-landing-section" aria-labelledby="how-title">
-    <h2 id="how-title">How PeerTrain works</h2>
+    <h2 id="how-title">{% translate "How PeerTrain works" %}</h2>
     <div class="peertrain-landing-steps">
       <article class="peertrain-card peertrain-landing-step">
         <span class="peertrain-landing-icon"><i class="bi bi-chat-dots" aria-hidden="true"></i></span>
-        <h3>Practise</h3>
+        <h3>{% translate "Practise" %}</h3>
         <p>Engage in realistic conversations with AI-simulated help-seekers, exploring challenging situations in peer support.</p>
       </article>
       <article class="peertrain-card peertrain-landing-step">
         <span class="peertrain-landing-icon"><i class="bi bi-chat-square-quote" aria-hidden="true"></i></span>
-        <h3>Get feedback</h3>
+        <h3>{% translate "Get feedback" %}</h3>
         <p>Receive feedback on your responses, review key moments, and consider alternative ways of responding.</p>
       </article>
       <article class="peertrain-card peertrain-landing-step">
         <span class="peertrain-landing-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
-        <h3>Reflect</h3>
+        <h3>{% translate "Reflect" %}</h3>
         <p>Reflect on your considerations, explore the feedback with an AI chatbot, or record your own thoughts.</p>
       </article>
     </div>
   </section>
 
   <section class="peertrain-landing-section peertrain-landing-prose" aria-labelledby="research-title">
-    <h2 id="research-title">About this research</h2>
+    <h2 id="research-title">{% translate "About this research" %}</h2>
     <div>
       <p>PeerTrain is a research prototype exploring how AI can help peer supporters develop their skills and confidence to give effective and sustainable support to others.</p>
       <p>It focuses particularly on navigating interpersonal boundaries and sensitive situations while respecting the values of peer support.</p>
@@ -56,6 +56,6 @@
     </div>
   </section>
 
-  <footer class="peertrain-landing-footer">Research prototype · 2026</footer>
+  <footer class="peertrain-landing-footer">{% translate "Research prototype · 2026" %}</footer>
 </div>
 {% endblock %}

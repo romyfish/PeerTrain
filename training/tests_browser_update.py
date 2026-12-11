@@ -21,6 +21,7 @@ from training.models import Feedback, FeedbackReviewItem, Message, Scenario, Tra
 from training.services.assessment import ReflectionResult
 
 BROWSER = next((str(p) for p in (
+    Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
     Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'),
     Path('C:/Program Files/Google/Chrome/Application/chrome.exe'),
 ) if p.exists()), None)
@@ -30,6 +31,47 @@ BROWSER = next((str(p) for p in (
 @override_settings(OPENAI_API_KEY='', GEMINI_API_KEY='',
                    PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
 class BrowserUpdateTests(StaticLiveServerTestCase):
+    def test_language_switch_respects_chat_and_unsaved_notes_guards(self):
+        from playwright.sync_api import expect, sync_playwright
+
+        user = get_user_model().objects.create_user(username='locale-browser', role='TRAINEE')
+        scenario = Scenario.objects.create(title='Language guards', boundary_type='AGENCY', estimated_duration_min=10)
+        practice = TrainingSession.objects.create(user=user, scenario=scenario, persona='pso')
+        Message.objects.create(session=practice, sender_type='AI', content='Can we talk?')
+        Message.objects.create(session=practice, sender_type='USER', content='Of course.')
+        reviewed = TrainingSession.objects.create(user=user, scenario=scenario, persona='pso', status='COMPLETED')
+        Feedback.objects.create(session=reviewed, strengths='Saved feedback.')
+        self.client.force_login(user)
+
+        with sync_playwright() as driver:
+            browser = driver.chromium.launch(executable_path=BROWSER, headless=True)
+            context = browser.new_context(viewport={'width': 390, 'height': 900})
+            context.add_cookies([{
+                'name': settings.SESSION_COOKIE_NAME,
+                'value': self.client.cookies[settings.SESSION_COOKIE_NAME].value,
+                'url': self.live_server_url,
+            }])
+            page = context.new_page()
+            page.goto(f'{self.live_server_url}/zh-hans/sessions/{practice.pk}/chat/')
+            page.get_by_role('link', name='English', exact=True).click()
+            dialog = page.locator('[data-session-dialog]')
+            expect(dialog).to_contain_text('练习进行中')
+            dialog.locator('[data-session-leave]').click()
+            expect(page).to_have_url(f'{self.live_server_url}/')
+
+            review = f'{self.live_server_url}/sessions/{reviewed.pk}/review/'
+            page.goto(review)
+            page.get_by_role('tab', name='My notes', exact=True).click()
+            page.locator('#review-notes').fill('Unsaved note')
+            dialog_types = []
+            page.on('dialog', lambda warning: (dialog_types.append(warning.type), warning.dismiss()))
+            with page.expect_event('dialog'):
+                page.get_by_role('link', name='中文', exact=True).click(no_wait_after=True)
+            expect(page).to_have_url(review)
+            expect(page.locator('#review-notes')).to_have_value('Unsaved note')
+            self.assertEqual(dialog_types, ['beforeunload'])
+            browser.close()
+
     @override_settings(DEBUG=True)
     def test_user_message_looks_sent_while_waiting_for_ai_and_feedback(self):
         import re

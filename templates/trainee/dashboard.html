@@ -1,5 +1,5 @@
 {% extends "base_app.html" %}
-{% load static %}
+{% load i18n static %}
 
 {% block extra_head %}
   <link href="{% static 'css/learning.css' %}?v=20261027-2" rel="stylesheet">
@@ -12,25 +12,25 @@
       <nav class="peertrain-dashboard-toc-desktop" aria-label="Quick navigation">
         <h2>Quick navigation</h2>
         <a href="#dashboard-overview" class="active" data-dashboard-toc-link aria-current="location">
-          <span aria-hidden="true"></span>Overview
+          <span aria-hidden="true"></span>{% translate "Overview" %}
         </a>
         <a href="#dashboard-insights" data-dashboard-toc-link>
           <span aria-hidden="true"></span>Boundary insights
         </a>
         <a href="#dashboard-recent" data-dashboard-toc-link>
-          <span aria-hidden="true"></span>Recent sessions
+          <span aria-hidden="true"></span>{% translate "Recent sessions" %}
         </a>
       </nav>
 
       <details class="peertrain-dashboard-toc-mobile" data-dashboard-toc-details>
         <summary>
           <span>Quick navigation</span>
-          <span class="peertrain-dashboard-toc-current" data-dashboard-toc-current>Overview</span>
+          <span class="peertrain-dashboard-toc-current" data-dashboard-toc-current>{% translate "Overview" %}</span>
         </summary>
         <nav aria-label="Quick navigation">
-          <a href="#dashboard-overview" class="active" data-dashboard-toc-link aria-current="location">Overview</a>
+          <a href="#dashboard-overview" class="active" data-dashboard-toc-link aria-current="location">{% translate "Overview" %}</a>
           <a href="#dashboard-insights" data-dashboard-toc-link>Boundary insights</a>
-          <a href="#dashboard-recent" data-dashboard-toc-link>Recent sessions</a>
+          <a href="#dashboard-recent" data-dashboard-toc-link>{% translate "Recent sessions" %}</a>
         </nav>
       </details>
     </aside>
@@ -47,7 +47,7 @@
             <h1 id="dashboard-overview-title" class="mb-0">Boundary practice, at a glance</h1>
           </div>
           <div class="d-flex gap-2">
-            <a class="btn btn-primary rounded-4 px-4" href="{% url 'scenarios' %}">Start training</a>
+            <a class="btn btn-primary rounded-4 px-4" href="{% url 'scenarios' %}">{% translate "Start training" %}</a>
           </div>
         </header>
 
@@ -198,9 +198,9 @@
       >
         <div class="d-flex justify-content-between align-items-center mb-3">
           <div>
-            <h2 id="dashboard-recent-title" class="h4 mb-0">Recent sessions</h2>
+            <h2 id="dashboard-recent-title" class="h4 mb-0">{% translate "Recent sessions" %}</h2>
           </div>
-          <a href="{% url 'history' %}" class="peertrain-text-link">View history <i class="bi bi-arrow-right"></i></a>
+          <a href="{% url 'history' %}" class="peertrain-text-link">{% translate "View history" %} <i class="bi bi-arrow-right"></i></a>
         </div>
         {% if snapshot.recent_rows %}
           <div class="peertrain-session-list">

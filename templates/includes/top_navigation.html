@@ -1,3 +1,4 @@
+{% load i18n %}
 <header class="peertrain-app-topbar {% if public_layout %}peertrain-app-topbar-public{% endif %} {% if homepage_navigation %}peertrain-homepage-topbar{% endif %}">
   <div class="peertrain-app-topbar-inner">
     <a
@@ -9,22 +10,22 @@
     </a>
 
     {% if homepage_navigation %}
-      <nav class="peertrain-topnav-links" aria-label="Primary navigation">
+      <nav class="peertrain-topnav-links" aria-label="{% translate "Primary navigation" %}">
         <a href="{% url 'landing' %}" class="peertrain-topnav-link active" aria-current="page">
           <i class="bi bi-house-door-fill" aria-hidden="true"></i>
-          <span>Home</span>
+          <span>{% translate "Home" %}</span>
         </a>
         <a href="{% url 'scenarios' %}" class="peertrain-topnav-link">
           <i class="bi bi-book-fill" aria-hidden="true"></i>
-          <span>Scenarios</span>
+          <span>{% translate "Scenarios" %}</span>
         </a>
         <a href="{% url 'history' %}" class="peertrain-topnav-link">
           <i class="bi bi-clock-history" aria-hidden="true"></i>
-          <span>History</span>
+          <span>{% translate "History" %}</span>
         </a>
       </nav>
     {% elif not public_layout %}
-      <nav class="peertrain-topnav-links peertrain-topnav-desktop" aria-label="Primary navigation">
+      <nav class="peertrain-topnav-links peertrain-topnav-desktop" aria-label="{% translate "Primary navigation" %}">
         {% for item in sidebar_items %}
           <a
             href="{{ item.url }}"
@@ -39,6 +40,16 @@
     {% endif %}
 
     <div class="peertrain-topnav-actions">
+      {% if sidebar_theme != "admin" and request.resolver_match.url_name != "admin_register" %}
+        {% get_current_language as interface_language %}
+        {% if interface_language == "zh-hans" %}
+          {% language "en" %}{% url "landing" as language_home %}{% endlanguage %}
+          <a href="{{ language_home }}" hreflang="en" lang="en" class="peertrain-language-link"><i class="bi bi-translate" aria-hidden="true"></i> English</a>
+        {% else %}
+          {% language "zh-hans" %}{% url "landing" as language_home %}{% endlanguage %}
+          <a href="{{ language_home }}" hreflang="zh-hans" lang="zh-hans" class="peertrain-language-link"><i class="bi bi-translate" aria-hidden="true"></i> 中文</a>
+        {% endif %}
+      {% endif %}
       {% if request.user.is_authenticated %}
         <div class="dropdown {% if not public_layout %}peertrain-topnav-desktop{% endif %}">
           <button
@@ -61,7 +72,7 @@
             <div class="dropdown-divider"></div>
             <a href="{% url 'logout' %}" class="dropdown-item">
               <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-              Log out
+              {% translate "Log out" %}
             </a>
           </div>
         </div>
@@ -74,13 +85,13 @@
             data-bs-toggle="offcanvas"
             data-bs-target="#peertrain-mobile-navigation"
             aria-controls="peertrain-mobile-navigation"
-            aria-label="Open navigation menu"
+            aria-label="{% translate "Open navigation menu" %}"
           >
             <i class="bi bi-list" aria-hidden="true"></i>
           </button>
         {% endif %}
       {% else %}
-        <a href="{% url 'login' %}" class="peertrain-topnav-login">Log in</a>
+        <a href="{% url 'login' %}" class="peertrain-topnav-login">{% translate "Log in" %}</a>
       {% endif %}
     </div>
   </div>
@@ -96,12 +107,12 @@
     <div class="offcanvas-header peertrain-mobile-navigation-header">
       <div>
         <span class="peertrain-mobile-navigation-kicker">PeerTrain</span>
-        <h2 class="offcanvas-title" id="peertrain-mobile-navigation-title">Menu</h2>
+        <h2 class="offcanvas-title" id="peertrain-mobile-navigation-title">{% translate "Menu" %}</h2>
       </div>
-      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close navigation menu"></button>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{% translate "Close navigation menu" %}"></button>
     </div>
     <div class="offcanvas-body peertrain-mobile-navigation-body">
-      <nav class="peertrain-mobile-navigation-links" aria-label="Mobile primary navigation">
+      <nav class="peertrain-mobile-navigation-links" aria-label="{% translate "Mobile primary navigation" %}">
         {% for item in sidebar_items %}
           <a
             href="{{ item.url }}"
@@ -124,7 +135,7 @@
         </div>
         <a href="{% url 'logout' %}" class="peertrain-mobile-logout">
           <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-          Log out
+          {% translate "Log out" %}
         </a>
       </div>
     </div>
