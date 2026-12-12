@@ -342,3 +342,30 @@ class LocalizationTests(TestCase):
         session.refresh_from_db()
         self.assertEqual(session.status, "PAUSED")
         self.assertEqual(session.failure_category, "SAFETY_CHECK_FAILED")
+
+    def test_chinese_feedback_headings_and_saved_markdown_labels(self):
+        from training.models import TurnAssessment
+
+        session = TrainingSession.objects.create(
+            user=self.user, scenario=self.scenario, status="COMPLETED", persona="pso",
+            language="zh-hans",
+        )
+        Feedback.objects.create(session=session, strengths="你给对方留出了表达空间。")
+        for boundary_relevant, stored_text in (
+            (True, "**Boundary tips**: 可以给对方留出空间。"),
+            (False, "Feedback: 你认真听了对方的话。"),
+        ):
+            reply = Message.objects.create(session=session, sender_type="USER", content="你愿意再说一点吗？")
+            TurnAssessment.objects.create(trainee_message=reply, feedback_type="affirmation",
+                                          feedback_text=stored_text, record={"boundary_relevant": boundary_relevant})
+        self.client.force_login(self.user)
+        zh = self.client.get(f"/zh-hans/sessions/{session.pk}/review/")
+        for text in ("<strong>边界处理提示</strong>", "<strong>反馈</strong>",
+                     "边界处理提示： 可以给对方留出空间。", "反馈： 你认真听了对方的话。"):
+            self.assertContains(zh, text)
+        self.assertNotContains(zh, "Boundary tips")
+        self.assertNotContains(zh, ">Feedback<")
+        self.assertEqual(TurnAssessment.objects.get(trainee_message=reply).feedback_text, stored_text)
+        en = self.client.get(f"/sessions/{session.pk}/review/")
+        self.assertContains(en, "<strong>Boundary tips</strong>")
+        self.assertContains(en, "<strong>Feedback</strong>")

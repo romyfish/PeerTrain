@@ -28,12 +28,12 @@
         <i class="bi bi-chevron-down" aria-hidden="true"></i></button></h3></div>
         <div class="review-overview-content" id="review-overview-content">
         {% if session.review_attention_at %}<p role="alert">{% translate "The session overview requires researcher attention. Your conversation and saved feedback are available below. Please contact the researcher." %}</p>{% endif %}
-        {% if feedback.overview %}<p class="review-overall-copy">{{ feedback.overview|boundary_highlights }}</p>{% endif %}
+        {% if feedback.overview %}<p class="review-overall-copy">{{ feedback.overview|localized_feedback_labels|boundary_highlights }}</p>{% endif %}
         <section class="review-summary-card review-summary-strengths"><h4><i class="bi bi-check-circle" aria-hidden="true"></i> {% translate "What worked" %}</h4>
-          <ul>{% for strength in feedback.strength_list %}<li>{{ strength|boundary_highlights }}</li>{% endfor %}</ul>
+          <ul>{% for strength in feedback.strength_list %}<li>{{ strength|localized_feedback_labels|boundary_highlights }}</li>{% endfor %}</ul>
         </section>
         <section class="review-summary-card review-summary-considerations"><h4><i class="bi bi-arrow-right-circle" aria-hidden="true"></i> {% translate "Areas for consideration" %}</h4>
-          <ul>{% for consideration in feedback.improvement_list %}<li>{{ consideration|boundary_highlights }}</li>{% endfor %}</ul>
+          <ul>{% for consideration in feedback.improvement_list %}<li>{{ consideration|localized_feedback_labels|boundary_highlights }}</li>{% endfor %}</ul>
         </section>
         </div>
       </section>
@@ -56,7 +56,7 @@
           </div>
           {% if turn.message.sender_type == 'USER' %}
             {% if turn.assessment.feedback_type != 'none' and turn.assessment.feedback_text %}
-            <aside class="review-turn-feedback"><strong>{% if turn.assessment.record.boundary_relevant %}Boundary tips{% else %}Feedback{% endif %}</strong><p>{{ turn.assessment.feedback_text|boundary_highlights }}</p></aside>
+            <aside class="review-turn-feedback"><strong>{% if turn.assessment.record.boundary_relevant %}{% translate "Boundary tips" %}{% else %}{% translate "Feedback" %}{% endif %}</strong><p>{{ turn.assessment.feedback_text|localized_feedback_labels|boundary_highlights }}</p></aside>
             {% endif %}
             {% for example in turn.examples %}
               {% include "trainee/includes/review_alternative.html" %}

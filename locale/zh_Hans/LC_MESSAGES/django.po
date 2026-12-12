@@ -469,7 +469,7 @@ msgstr "第 %(number)s 次回应"
 
 #: templates/trainee/includes/boundary_coach_live.html:12
 msgid "Boundary tips"
-msgstr "边界提示"
+msgstr "边界处理提示"
 
 #: templates/trainee/includes/boundary_coach_live.html:16
 #: templates/trainee/includes/review_alternative.html:4

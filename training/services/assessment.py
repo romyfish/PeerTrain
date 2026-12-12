@@ -176,9 +176,9 @@ def assessment_consistency_error(result, message, previous, *, language=ENGLISH)
     if result.feedback_type == 'none' or not result.feedback_text or not result.feedback_text.strip():
         return '每次练习者回应都需要简短、支持性的 feedback_text。' if language == CHINESE else 'Every trainee reply requires brief, supportive feedback_text.'
     if re.match(r'boundary tips?\s*:', result.feedback_text.strip(), re.IGNORECASE) or (
-        language == CHINESE and re.match(r'边界提示\s*[:：]', result.feedback_text.strip())
+        language == CHINESE and re.match(r'边界(?:处理)?提示\s*[:：]', result.feedback_text.strip())
     ):
-        return '界面已提供“边界提示”标题；feedback_text 应直接以反馈正文开头。' if language == CHINESE else 'The UI supplies the Boundary tips label; feedback_text must begin with the feedback itself.'
+        return '界面已提供“边界处理提示”标题；feedback_text 应直接以反馈正文开头。' if language == CHINESE else 'The UI supplies the Boundary tips label; feedback_text must begin with the feedback itself.'
     alternative = (result.alternative_reply or '').strip()
     if alternative and (alternative.startswith(('"', "'", '“', '‘', '«')) or
                         re.match(r'(?:you (?:could|might) (?:ask|say)|for example)\s*:', alternative, re.IGNORECASE) or

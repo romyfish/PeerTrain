@@ -7,11 +7,13 @@ from xml.etree import ElementTree
 from django.contrib.staticfiles import finders
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase
+from django.utils.translation import override
 
 from training.templatetags.assessment_ui import assessment_status
 
 
 class AssessmentPresentationTests(SimpleTestCase):
+    @override("en")
     def test_live_and_overall_mappings_including_unavailable(self):
         cases = [
             (1, "Needs attention", "Needs improvement", "attention"),
@@ -69,3 +71,19 @@ class AssessmentPresentationTests(SimpleTestCase):
         self.assertIn("What would keep this sustainable?", live)
         self.assertNotIn("Expected move", live)
         self.assertNotIn("roleplay_cue", live)
+
+    @override("zh-hans")
+    def test_live_feedback_localizes_saved_english_labels(self):
+        live = render_to_string(
+            "trainee/includes/boundary_coach_live.html",
+            {"boundary_status": SimpleNamespace(score=2), "turn_assessments": [
+                SimpleNamespace(trainee_message_id=1, record={"boundary_relevant": True},
+                                feedback_text="**Boundary tips:** <b>留出空间</b>"),
+                SimpleNamespace(trainee_message_id=2, record={}, feedback_text="**Feedback**"),
+            ]},
+        )
+        self.assertIn('class="peertrain-boundary-tip-label">边界处理提示</span>', live)
+        self.assertIn("边界处理提示： &lt;b&gt;留出空间&lt;/b&gt;", live)
+        self.assertIn(">反馈</p>", live)
+        self.assertNotIn("Boundary tips", live)
+        self.assertNotIn("**Feedback**", live)

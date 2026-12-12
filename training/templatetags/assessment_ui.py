@@ -4,7 +4,7 @@ from django import template
 import re
 from django.utils.html import escape, format_html
 from django.utils.safestring import mark_safe
-from django.utils.translation import gettext, gettext_noop
+from django.utils.translation import get_language, gettext, gettext_noop
 
 register = template.Library()
 
@@ -44,3 +44,23 @@ def boundary_highlights(value):
                         dimensions.get(part, part.split()[0].lower()), part))
         if index % 2 else str(escape(part)) for index, part in enumerate(parts)
     ))
+
+_FEEDBACK_LABELS = re.compile(
+    r"^([ \t]*)(?:\*\*(Boundary tips|边界(?:处理)?提示|Feedback)([：:]?)\*\*|"
+    r"(Boundary tips|边界(?:处理)?提示|Feedback)(?=[ \t]*[:：]|[ \t]*$))([ \t]*[:：])?",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+@register.filter
+def localized_feedback_labels(value):
+    """Localize headings embedded in saved feedback without changing the record."""
+    if get_language() != "zh-hans":
+        return value
+
+    def replace(match):
+        indent, bold, inside_colon, plain, outside_colon = match.groups()
+        label = gettext("Boundary tips") if (bold or plain).lower() != "feedback" else gettext("Feedback")
+        return indent + label + ("：" if inside_colon or outside_colon else "")
+
+    return _FEEDBACK_LABELS.sub(replace, str(value))
