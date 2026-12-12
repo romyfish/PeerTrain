@@ -1,3 +1,4 @@
+{% load i18n %}
 <article
   class="peertrain-chat-message peertrain-chat-message-{% if message.sender_type == 'USER' %}user{% else %}ai{% endif %}"
   data-chat-message
@@ -9,16 +10,16 @@
   <div class="peertrain-chat-message-stack">
     {% if message.sender_type == 'AI' %}
       <div class="peertrain-chat-speaker">
-        <span>{{ message.session.character.name|default:"Help-seeker" }}</span>
+        <span>{% if message.session.character %}{{ message.session.character.name }}{% else %}{% translate "Help-seeker" %}{% endif %}</span>
         {% if message.response_source == 'PLACEHOLDER' %}
-          <span class="peertrain-message-chip peertrain-message-chip-warning">Backup reply</span>
+          <span class="peertrain-message-chip peertrain-message-chip-warning">{% translate "Backup reply" %}</span>
         {% elif message.response_source == 'SCRIPTED' %}
-          <span class="peertrain-message-chip peertrain-message-chip-muted">Scenario opener</span>
+          <span class="peertrain-message-chip peertrain-message-chip-muted">{% translate "Scenario opener" %}</span>
         {% endif %}
       </div>
     {% endif %}
     <div class="peertrain-chat-message-bubble">{{ message.content|linebreaksbr }}</div>
-    <time class="peertrain-chat-message-time" datetime="{{ message.created_at|date:'c' }}">
+    <time class="peertrain-chat-message-time" datetime="{{ message.created_at|date:'c' }}"{% if not request.practice_timezone %} data-browser-time{% endif %}>
       {{ message.created_at|time:"H:i" }}
     </time>
   </div>

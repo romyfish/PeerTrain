@@ -101,15 +101,21 @@
   });
   notes.addEventListener('input', () => { status.textContent = ''; status.classList.remove('is-saved'); });
   const post = async (form, formData = new FormData(form)) => {
-    const response = await fetch(form.getAttribute('action'), {
-      method: 'POST', body: formData, credentials: 'same-origin',
-      headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-    });
+    let response;
+    try {
+      response = await fetch(form.getAttribute('action'), {
+        method: 'POST', body: formData, credentials: 'same-origin',
+        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+      });
+    } catch (error) {
+      if (document.documentElement.lang !== 'zh-hans') throw error;
+      throw new Error(gettext('The request could not be completed. Please reload and try again.'));
+    }
     let data;
     try { data = await response.json(); }
     catch { throw new Error(gettext('The request could not be completed. Please reload and try again.')); }
     if (!response.ok || !data.ok) {
-      const error = new Error(data.error || 'Please try again.');
+      const error = new Error(data.error || gettext('Please try again.'));
       error.data = data;
       throw error;
     }

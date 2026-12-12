@@ -121,6 +121,7 @@
     time.dateTime = sentAt.toISOString();
     time.textContent = sentAt.toLocaleTimeString([], {
       hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+      timeZone: app.dataset.practiceTimezone || undefined,
     });
   };
 
@@ -338,20 +339,20 @@
       }
       if (response.status === 502 || response.status === 504) {
         throw chatRequestError(
-          "The hosted request timed out while waiting for the model. Your message was not retried.",
+          gettext("The hosted request timed out while waiting for the model. Your message was not retried."),
           "gateway_timeout",
           response.status,
         );
       }
       if (response.status >= 500) {
         throw chatRequestError(
-          "The server could not complete this request. Check the PythonAnywhere error log, then try again.",
+          gettext("The server could not complete this request. Check the PythonAnywhere error log, then try again."),
           "server_error",
           response.status,
         );
       }
       throw chatRequestError(
-        "The chat page and server are out of sync. Reload the page after updating and reloading the web app.",
+        gettext("The chat page and server are out of sync. Reload the page after updating and reloading the web app."),
         "protocol_mismatch",
         response.status,
       );
@@ -368,7 +369,7 @@
     if (!response.ok || !payload.ok) {
       if (payload.can_send === false) canSend = false;
       throw chatRequestError(
-        payload.error || "The request could not be completed.",
+        payload.error || gettext("The request could not be completed."),
         payload.code || "request_failed",
         response.status,
       );
@@ -467,7 +468,7 @@
   const sendQuickReply = async (quality) => {
     const followLatest = isNearBottom();
     const pendingUser = createOptimisticUserMessage(
-      quality === "helpful" ? "Preparing a better test reply..." : "Preparing a poor test reply...",
+      quality === "helpful" ? gettext("Preparing a better test reply...") : gettext("Preparing a poor test reply..."),
       true,
     );
     let pendingAi = null;
@@ -510,7 +511,7 @@
       console.error("PeerTrain quick reply request failed", error);
       showError(
         preparedContent
-          ? `${error.message} The generated test reply has been kept in the message box.`
+          ? gettext("%(error)s The generated test reply has been kept in the message box.").replace("%(error)s", () => error.message)
           : error.message,
       );
     } finally {
@@ -633,7 +634,7 @@
       completionPending = false;
       completionOverlay.close();
       setControlsDisabled(false);
-      showError(`We couldn't complete your session. ${error.message} You can try End session again.`, { showReload: true });
+      showError(gettext("We couldn't complete your session. %(error)s You can try End session again.").replace("%(error)s", () => error.message), { showReload: true });
       errorBox?.scrollIntoView({ block: "nearest" });
     }
   };
@@ -791,8 +792,8 @@
       const personaDescription = document.getElementById("persona-description");
       const updatePersonaDescription = () => {
         personaDescription.textContent = personaSwitch.checked
-          ? "Current help-seeker: University peer support service user"
-          : "Current help-seeker: Peer support community member";
+          ? gettext("Current help-seeker: University peer support service user")
+          : gettext("Current help-seeker: Peer support community member");
       };
       personaSwitch.addEventListener("change", updatePersonaDescription);
       updatePersonaDescription();

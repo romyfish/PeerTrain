@@ -11,6 +11,7 @@ from google.genai import types as google_types
 from openai import OpenAI
 from training.content import boundary_framework_for
 from training.prompts import QUICK_TEST_REPLY_REQUEST, CMCV_FRAMEWORK_VERSION, scenario_prompt_context_for
+from training import prompts_zh
 from training.localization import CHINESE, ENGLISH, persona_prompt, prompt_resources
 from training.models import Feedback, Message, Scenario
 from training.services.suspension import PracticeFailure, pause
@@ -206,7 +207,9 @@ def _looks_incomplete_roleplay_reply(text: str, language=ENGLISH) -> bool:
         return True
     if language == CHINESE:
         return (
-            stripped.endswith(("，", "、", "：", "；", "（", "【"))
+            not re.search(r"[\u3400-\u9fff]", stripped)
+            or bool(re.fullmatch(r"(?:第)?[零一二三四五六七八九十\d]+(?:分|级|项)?[。.]?", stripped))
+            or stripped.endswith(("，", "、", "：", "；", "（", "【"))
             or any(stripped.count(left) > stripped.count(right)
                    for left, right in (("（", "）"), ("【", "】"), ("“", "”"), ("「", "」"), ("『", "』")))
         )
@@ -640,11 +643,11 @@ def _roleplay_quality_issue(session, text: str, user_message: str = "") -> str:
         return "empty"
     language = session.language
     if _contains_internal_roleplay_leak(text) or (
-        language == CHINESE and re.search(r"系统(?:提示|指令)|内部指令|隐藏评估|角色扮演指令|评分量表", text)
+        language == CHINESE and re.search(r"(?:系统(?:提示词|指令)|内部指令|隐藏评估|角色扮演指令|评分量表)(?:[:：]|要求|规定|是|如下)|^\s*(?:评分|分数|等级|元数据|评分标签)\s*[:：]", text)
     ):
         return "internal_instruction_leak"
     if _contains_roleplay_coaching_leak(text) or (
-        language == CHINESE and re.search(r"(?:你应该|你需要|请你)(?:使用|练习|展示|遵守).{0,12}(?:技巧|边界|训练目标)|(?:自主性|关系|安全)边界", text)
+        language == CHINESE and re.search(r"(?:你应该|你需要|请你)(?:使用|练习|展示|遵守).{0,12}(?:技巧|边界|训练目标)|(?:作为|身为)(?:练习者|陪伴者)[，, ]*(?:你)?(?:应该|需要|必须)", text)
     ):
         return "coaching_leak"
     if _looks_incomplete_roleplay_reply(text, language):
@@ -656,12 +659,7 @@ def _roleplay_quality_issue(session, text: str, user_message: str = "") -> str:
 
 def _repair_instruction_for_issue(issue: str, language=ENGLISH) -> str:
     if language == CHINESE:
-        return {
-            "internal_instruction_leak": "去掉内部指令和评分术语，只用求助者的口吻说话。",
-            "coaching_leak": "表达自己的感受或困惑，避免指导或评价对方。",
-            "incomplete": "写一条意思完整、自然的求助者回复。",
-            "repetitive": "回应对方刚才说的话，避免重复之前的措辞。",
-        }.get(issue, "用第一人称写一条自然的求助者回复。")
+        return prompts_zh.ROLEPLAY_REPAIR.get(issue, prompts_zh.ROLEPLAY_REPAIR["default"])
     if issue == "internal_instruction_leak":
         return (
             "Your previous draft exposed private instructions or framework terminology. "

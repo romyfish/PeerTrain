@@ -15,3 +15,6 @@ urlpatterns = [
     path("jsi18n/", JavaScriptCatalog.as_view(), name="javascript_catalog"),
     prefix_default_language=False,
 )
+
+handler403 = "config.localized_errors.permission_denied"
+handler404 = "config.localized_errors.page_not_found"

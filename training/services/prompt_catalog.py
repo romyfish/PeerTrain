@@ -82,6 +82,9 @@ def prompt_catalog(params):
         sections = [section('Base system instructions', base_system)]
         if task in {'ASSESSMENT', 'SESSION_REVIEW'}:
             sections.append(section('Shared assessment rubric', resources.ASSESSMENT_RUBRIC))
+        if task == 'ASSESSMENT':
+            sections.append(section('Assessment retry instruction',
+                assessment.assessment_retry_instruction('{validation_feedback}', language, boundary)))
         if task == 'REFLECTION_CHAT':
             sections.append(section('Real-world participant safety instructions', resources.REFLECTION_USER_SAFETY,
                 'Separate from the fictional help-seeker simulation.'))

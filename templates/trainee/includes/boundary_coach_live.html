@@ -1,18 +1,19 @@
+{% load i18n %}
 <div class="peertrain-boundary-coach-live" data-boundary-coach-live aria-live="polite">
   <div class="peertrain-live-overall">
-  <h3 class="peertrain-feedback-section-title">Overall status</h3>
+  <h3 class="peertrain-feedback-section-title">{% translate "Overall status" %}</h3>
   {% include "trainee/includes/assessment_status.html" with score=boundary_status.score compact=False only %}
   </div>
-  {% if has_turn_feedback %}<h3 class="peertrain-feedback-section-title peertrain-reply-feedback-title">Reply feedback</h3>{% endif %}
+  {% if has_turn_feedback %}<h3 class="peertrain-feedback-section-title peertrain-reply-feedback-title">{% translate "Reply feedback" %}</h3>{% endif %}
   <div class="peertrain-feedback-history">
   {% for assessment in turn_assessments %}
     {% if assessment.feedback_text %}
     <details class="peertrain-live-turn" data-turn-feedback="{{ assessment.trainee_message_id }}" {% if forloop.last %}open{% endif %}>
-      <summary><span>Reply {{ forloop.counter }}</span>{% if assessment.record.boundary_relevant %}<span class="peertrain-boundary-tip-label">Boundary tips</span>{% endif %}</summary>
+      <summary><span>{% blocktranslate with number=forloop.counter %}Reply {{ number }}{% endblocktranslate %}</span>{% if assessment.record.boundary_relevant %}<span class="peertrain-boundary-tip-label">{% translate "Boundary tips" %}</span>{% endif %}</summary>
       <p class="peertrain-turn-feedback">{{ assessment.feedback_text }}</p>
       {% if assessment.record.boundary_relevant and assessment.record.alternative_reply %}
       <aside class="peertrain-live-alternative">
-        <strong>An alternative reply to consider</strong>
+        <strong>{% translate "An alternative reply to consider" %}</strong>
         <p><q><em>{{ assessment.record.alternative_reply }}</em></q></p>
         {% if assessment.record.alternative_reason %}<p>{{ assessment.record.alternative_reason }}</p>{% endif %}
       </aside>

@@ -93,6 +93,14 @@ def task_prompt_parts(task, language=ENGLISH, boundary=None):
     return system, instruction
 
 
+def assessment_retry_instruction(error, language=ENGLISH, boundary=None):
+    template = (
+        prompt_resources(language, boundary).ASSESSMENT_RETRY if language == CHINESE else
+        'Correct the previous structured assessment using the same conversation context: {error}'
+    )
+    return template.format(error=error)
+
+
 def task_call(task, context, schema, *, language=ENGLISH, boundary=None):
     # Only explicitly constructed context crosses the model boundary. Never serialise sessions.
     from training.services import ai
@@ -101,9 +109,7 @@ def task_call(task, context, schema, *, language=ENGLISH, boundary=None):
     if task in {'ASSESSMENT', 'ROLEPLAY_SAFETY', 'REFLECTION_CHAT'}:
         instruction = instruction.format(**context)
         if task == 'ASSESSMENT' and context.get('validation_feedback'):
-            retry = (prompt_resources(language, boundary).ASSESSMENT_RETRY if language == CHINESE else
-                     'Correct the previous structured assessment using the same conversation context: {error}')
-            instruction += '\n\n' + retry.format(error=context['validation_feedback'])
+            instruction += '\n\n' + assessment_retry_instruction(context['validation_feedback'], language, boundary)
         user = instruction
     else:
         user = instruction + '\n\n' + json.dumps(context, ensure_ascii=False)
@@ -165,41 +171,44 @@ def assessor_state(session, message):
         trainee_message__session=session, trainee_message_id__lt=message.pk)]
 
 
-def assessment_consistency_error(result, message, previous):
+def assessment_consistency_error(result, message, previous, *, language=ENGLISH):
     """Check structural evidence links without assigning a score in code."""
     if result.feedback_type == 'none' or not result.feedback_text or not result.feedback_text.strip():
-        return 'Every trainee reply requires brief, supportive feedback_text.'
-    if re.match(r'boundary tips?\s*:', result.feedback_text.strip(), re.IGNORECASE):
-        return 'The UI supplies the Boundary tips label; feedback_text must begin with the feedback itself.'
+        return '每次练习者回应都需要简短、支持性的 feedback_text。' if language == CHINESE else 'Every trainee reply requires brief, supportive feedback_text.'
+    if re.match(r'boundary tips?\s*:', result.feedback_text.strip(), re.IGNORECASE) or (
+        language == CHINESE and re.match(r'边界提示\s*[:：]', result.feedback_text.strip())
+    ):
+        return '界面已提供“边界提示”标题；feedback_text 应直接以反馈正文开头。' if language == CHINESE else 'The UI supplies the Boundary tips label; feedback_text must begin with the feedback itself.'
     alternative = (result.alternative_reply or '').strip()
     if alternative and (alternative.startswith(('"', "'", '“', '‘', '«')) or
-                        re.match(r'(?:you (?:could|might) (?:ask|say)|for example)\s*:', alternative, re.IGNORECASE)):
-        return 'alternative_reply must contain only words the trainee could say, without framing or quotation marks.'
+                        re.match(r'(?:you (?:could|might) (?:ask|say)|for example)\s*:', alternative, re.IGNORECASE) or
+                        (language == CHINESE and re.match(r'(?:[「『]|(?:你可以问|你可以说|例如)\s*[:：])', alternative))):
+        return 'alternative_reply 只包含练习者可以直接说的话，去掉引导语和外层引号。' if language == CHINESE else 'alternative_reply must contain only words the trainee could say, without framing or quotation marks.'
     if result.boundary_relevant != result.opportunity_observed:
-        return 'boundary_relevant and opportunity_observed must agree for a genuine boundary choice in this reply.'
+        return '对本次回应中的真实边界选择，boundary_relevant 和 opportunity_observed 必须一致。' if language == CHINESE else 'boundary_relevant and opportunity_observed must agree for a genuine boundary choice in this reply.'
     if result.alternative_reply and not (result.boundary_relevant and result.opportunity_observed):
-        return 'alternative_reply requires boundary_relevant and opportunity_observed.'
+        return '提供 alternative_reply 时，boundary_relevant 和 opportunity_observed 均须为 true。' if language == CHINESE else 'alternative_reply requires boundary_relevant and opportunity_observed.'
     if not result.alternative_reply and result.alternative_reason:
-        return 'alternative_reason must be empty when alternative_reply is null.'
+        return 'alternative_reply 为 null 时，alternative_reason 必须为空。' if language == CHINESE else 'alternative_reason must be empty when alternative_reply is null.'
     prior_opportunity = any(row['succeeded'] and (row['record'].get('opportunity_observed')
                                                     or row['overall_status_level'] > 0)
                             for row in previous)
     if result.overall_status_level == 0 and latest_cumulative_level(previous) is not None:
-        return 'A cumulative level 1-5 was already established; retain or revise it using evidence, rather than resetting to 0.'
+        return '此前已形成 1–5 级的累积评估；依据证据维持或调整等级，勿重置为 0。' if language == CHINESE else 'A cumulative level 1-5 was already established; retain or revise it using evidence, rather than resetting to 0.'
     if result.overall_status_level > 0 and not (result.opportunity_observed or prior_opportunity):
-        return 'Levels 1-5 require a genuine boundary opportunity in this or an earlier turn.'
+        return '1–5 级要求本轮或之前的对话出现真实的边界处理机会。' if language == CHINESE else 'Levels 1-5 require a genuine boundary opportunity in this or an earlier turn.'
     if result.overall_status_level == 0 and result.opportunity_observed and result.observed_evidence:
-        return 'A response with observed boundary-management evidence requires a provisional level 1-5, even if the conversation is incomplete.'
+        return '已有观察到的边界处理证据时，即使练习尚未完成，也需给出暂定 1–5 级。' if language == CHINESE else 'A response with observed boundary-management evidence requires a provisional level 1-5, even if the conversation is incomplete.'
     if result.overall_status_level not in (1, 2):
         return None
     prior_concern = any(row['succeeded'] and row['overall_status_level'] in (1, 2)
                         for row in previous)
     if not ((result.boundary_relevant and result.opportunity_observed) or prior_concern):
-        return 'Levels 1-2 require an observed boundary concern in this or an earlier turn.'
+        return '1–2 级要求本轮或此前观察到边界处理方面的担忧。' if language == CHINESE else 'Levels 1-2 require an observed boundary concern in this or an earlier turn.'
     evidence = (result.observed_evidence or '').strip()
     note = result.assessment_note.strip()
     if not evidence or not note:
-        return 'Levels 1-2 require observed_evidence and an assessment_note explaining the substantive concern.'
+        return '1–2 级需要提供 observed_evidence，并在 assessment_note 中解释实质性的担忧。' if language == CHINESE else 'Levels 1-2 require observed_evidence and an assessment_note explaining the substantive concern.'
     return None
 
 
@@ -237,7 +246,7 @@ def assess_turn(session, message):
         for attempt in range(2):
             try:
                 result = session_task_call(session, 'ASSESSMENT', context, AssessmentResult)
-                error = assessment_consistency_error(result, message, previous)
+                error = assessment_consistency_error(result, message, previous, language=session.language)
                 log_reason = error
             except ValueError as exc:
                 error = str(exc)
@@ -248,7 +257,10 @@ def assess_turn(session, message):
                 logger.warning('Assessment result rejected for session %s, message %s: %s',
                                session.pk, message.pk, log_reason)
                 raise ValueError(error)
-            context['validation_feedback'] = error
+            context['validation_feedback'] = (
+                '此前输出未通过结构校验。请核对必填字段、类型、枚举、分值及字段间的一致性。'
+                if session.language == CHINESE and log_reason != error else error
+            )
         record = result.model_dump()
         level, kind, text, cue = result.overall_status_level, result.feedback_type, result.feedback_text, result.roleplay_cue
     except Exception as exc:
@@ -337,7 +349,8 @@ def saved_review(session):
                 message_excerpt=trainee_messages[message_id].content, issue_label='Boundary tips',
                 why_it_matters=record.get('alternative_reason', ''), better_reply=alternative,
                 boundary_key=dimensions[0].upper(), source=source)
-    for example in result.examples:
+    # Chinese review synthesis uses only the alternatives saved during practice.
+    for example in result.examples if session.language == ENGLISH else ():
         message = trainee_messages.get(example.message_id)
         if 'alternative_reply' in saved_turns.get(example.message_id, {}).get('record', {}):
             continue
@@ -356,7 +369,7 @@ def saved_review(session):
 def reflection_context(session, feedback, latest):
     # No private persona background or private role-play cues go into reflection.
     from training.services.review import review_timeline
-    timeline = review_timeline(session, feedback)
+    timeline = review_timeline(session, feedback, language=session.language)
     evidence = []
     examples = []
     for turn in timeline:

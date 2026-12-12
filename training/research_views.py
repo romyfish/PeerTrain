@@ -8,6 +8,7 @@ from django.db.models import Count, Q, OuterRef, Subquery
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST, require_safe
 
 from accounts.decorators import role_required
@@ -35,15 +36,15 @@ def live_feedback_event(request, session_id):
     session = get_object_or_404(TrainingSession, pk=session_id, user=request.user)
     kind = request.POST.get('event_type')
     if kind not in LiveFeedbackEvent.Types.values:
-        return JsonResponse({'ok': False, 'error': 'Invalid feedback event.'}, status=400)
+        return JsonResponse({'ok': False, 'error': _('Invalid feedback event.')}, status=400)
     # The client captures the visible turn at click time, even while a send is pending.
     try:
         turn = int(request.POST.get('trainee_turn_number', ''))
     except ValueError:
-        return JsonResponse({'ok': False, 'error': 'Invalid turn.'}, status=400)
+        return JsonResponse({'ok': False, 'error': _('Invalid turn.')}, status=400)
     users = session.messages.filter(sender_type='USER')
     if turn < 0 or turn > users.count():
-        return JsonResponse({'ok': False, 'error': 'Invalid turn.'}, status=400)
+        return JsonResponse({'ok': False, 'error': _('Invalid turn.')}, status=400)
     latest = users.order_by('id')[turn - 1] if turn else None
     event = LiveFeedbackEvent.objects.create(session=session, event_type=kind,
         trainee_turn_number=turn, latest_message=latest)
@@ -142,7 +143,7 @@ def record_detail(request, session_id):
     for message in session.messages.select_related('assessment'):
         timeline.append({'at': message.created_at, 'kind': message.sender_type, 'message': message})
     for event in session.interaction_logs.all():
-        timeline.append({'at': event.created_at, 'kind': 'Live Feedback', 'event': event})
+        timeline.append({'at': event.created_at, 'kind': _('Live Feedback'), 'event': event})
     timeline.sort(key=lambda row: (row['at'], row['message'].pk if 'message' in row else row['event'].pk))
     context = _app_context(request, 'admin_records', 'Practice record', is_admin=True)
     context.update(session=session, timeline=timeline, feedback=getattr(session, 'feedback', None),

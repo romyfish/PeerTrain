@@ -1,15 +1,16 @@
+{% load i18n %}
 <section class="peertrain-guidance-header">
-  <p>This is a practice conversation with {{ guidance.name }}, an <strong>AI-simulated</strong> help-seeker</p>
+  <p>{% blocktranslate with name=guidance.name %}This is a practice conversation with {{ name }}, an <strong>AI-simulated</strong> help-seeker{% endblocktranslate %}</p>
 </section>
 <section class="peertrain-guidance-section">
-  <h3>The setting</h3>
+  <h3>{% translate "The setting" %}</h3>
   <p>{{ guidance.introduction }}</p>
 </section>
 <section class="peertrain-guidance-section">
-  <h3>Your focus</h3>
+  <h3>{% translate "Your focus" %}</h3>
   <p>{{ guidance.focus }}</p>
 </section>
 <section class="peertrain-guidance-note">
-  <h3><i class="bi bi-shield-lock" aria-hidden="true"></i> Please note</h3>
-  <p>This is a fictional practice conversation. Avoid sharing real personal information. AI responses may be imperfect. You can end the session at any time.</p>
+  <h3><i class="bi bi-shield-lock" aria-hidden="true"></i> {% translate "Please note" %}</h3>
+  <p>{% translate "This is a fictional practice conversation. Avoid sharing real personal information. AI responses may be imperfect. You can end the session at any time." %}</p>
 </section>

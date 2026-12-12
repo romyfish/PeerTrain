@@ -119,6 +119,8 @@ LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "Europe/London"
 USE_I18N = True
 USE_TZ = True
+PRACTICE_GEOIP_DATABASE = os.getenv("PRACTICE_GEOIP_DATABASE", "")
+PRACTICE_CLIENT_IP_HEADER = os.getenv("PRACTICE_CLIENT_IP_HEADER", "")
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CSRF_COOKIE_SECURE = not DEBUG
 SESSION_COOKIE_SECURE = not DEBUG
@@ -163,3 +165,5 @@ LLM_PROVIDER = os.getenv(
     "openai" if OPENAI_API_KEY else "google",
 ).lower()
 ADMIN_REGISTRATION_CODE = os.getenv("ADMIN_REGISTRATION_CODE", "peertrain-admin")
+
+CSRF_FAILURE_VIEW = "config.localized_errors.csrf_failure"

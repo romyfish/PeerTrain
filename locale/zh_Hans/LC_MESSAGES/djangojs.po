@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PeerTrain\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 12:31+0000\n"
+"POT-Creation-Date: 2026-12-12 09:41+0000\n"
 "PO-Revision-Date: 2026-12-11 20:00+0800\n"
 "Last-Translator: PeerTrain contributors\n"
 "Language-Team: Simplified Chinese\n"
@@ -16,9 +16,9 @@ msgstr ""
 msgid "Preparing test reply"
 msgstr "正在生成演示回复"
 
-#: static/js/chat.js:152 static/js/review.js:149
+#: static/js/chat.js:152 static/js/review.js:155
 msgid "Responding"
-msgstr "正在回复"
+msgstr "正在回复……"
 
 #: static/js/chat.js:185 static/js/chat.js:552
 msgid "End session"
@@ -38,6 +38,28 @@ msgid ""
 "The security token has expired. Reload the conversation before trying again."
 msgstr "安全令牌已过期，请重新加载对话后重试。"
 
+#: static/js/chat.js:341
+msgid ""
+"The hosted request timed out while waiting for the model. Your message was "
+"not retried."
+msgstr "等待模型回应时请求超时，消息未自动重发。"
+
+#: static/js/chat.js:348
+msgid ""
+"The server could not complete this request. Check the PythonAnywhere error "
+"log, then try again."
+msgstr "服务器暂时无法完成此操作，请重试。"
+
+#: static/js/chat.js:354
+msgid ""
+"The chat page and server are out of sync. Reload the page after updating and "
+"reloading the web app."
+msgstr "页面与服务器不同步，请重新加载页面后再试。"
+
+#: static/js/chat.js:371
+msgid "The request could not be completed."
+msgstr "暂时无法完成此操作，请重试。"
+
 #: static/js/chat.js:404 static/js/chat.js:663
 msgid "Maximum exchanges reached. End session to review your feedback."
 msgstr "已达到对话轮数上限。结束练习后即可查看反馈。"
@@ -51,10 +73,20 @@ msgid "The AI help-seeker could not start the conversation."
 msgstr "AI 求助者暂时无法开始对话。"
 
 #: static/js/chat.js:459
-#, fuzzy
-#| msgid "Reply could not be empty."
 msgid "The message could not be sent."
-msgstr "回复不能为空。"
+msgstr "无法发送消息。"
+
+#: static/js/chat.js:470
+msgid "Preparing a better test reply..."
+msgstr "正在生成较合适的测试回复……"
+
+#: static/js/chat.js:470
+msgid "Preparing a poor test reply..."
+msgstr "正在生成较欠妥的测试回复……"
+
+#: static/js/chat.js:513
+msgid "%(error)s The generated test reply has been kept in the message box."
+msgstr "%(error)s生成的测试回复已保留在输入框中。"
 
 #: static/js/chat.js:541
 msgid "End this session early?"
@@ -72,13 +104,13 @@ msgstr "练习进行中"
 msgid ""
 "If you end the practice now, you can still review your conversation, but the "
 "feedback may be based on limited evidence."
-msgstr "现在结束练习后，你仍可回顾对话，但反馈所依据的内容可能有限。"
+msgstr "本次对话还比较简短，尚未有足够的内容用于评估。你可以继续练习，也可以现在结束。"
 
 #: static/js/chat.js:547
 msgid ""
 "If you're sure you've finished your practice, we'll prepare your session "
 "review next."
-msgstr "如果你确定已完成练习，接下来将生成练习回顾。"
+msgstr "如果你确定已完成练习，接下来将为你总结练习回顾。"
 
 #: static/js/chat.js:553
 msgid ""
@@ -86,14 +118,16 @@ msgid ""
 "session and lose the full session review.\n"
 "\n"
 "Please select %(end)s before leaving."
-msgstr "本次练习尚未结束。现在离开可能会中断练习，导致无法获得完整的练习回顾。\n\n请先选择%(end)s，再离开。"
-"本次练习尚未结束。现在离开可能会中断练习，导致无法获得完整的练习回顾。\n"
-"\n"
-"请先选择%(end)s，再离开。"
+msgstr "本次练习尚未结束。确定要离开当前页面吗？\n\n如需查看练习回顾，请先选择%(end)s。"
 
 #: static/js/chat.js:626
 msgid "The review address was unavailable. Please try End session again."
 msgstr "无法打开练习回顾，请重试结束练习。"
+
+#: static/js/chat.js:636
+msgid ""
+"We couldn't complete your session. %(error)s You can try End session again."
+msgstr "暂时无法结束练习。%(error)s你可以再次尝试结束练习。"
 
 #: static/js/chat.js:659
 msgid "Wait for the AI help-seeker to join before replying."
@@ -103,18 +137,30 @@ msgstr "请等待 AI 求助者加入对话后再回复。"
 msgid "Reply could not be empty."
 msgstr "回复不能为空。"
 
+#: static/js/chat.js:794
+msgid "Current help-seeker: University peer support service user"
+msgstr "当前求助者：高校同伴支持服务使用者"
+
+#: static/js/chat.js:795
+msgid "Current help-seeker: Peer support community member"
+msgstr "当前求助者：同伴支持社群成员"
+
 #: static/js/review.js:91
 msgid "Reflection AI"
-msgstr "反思助手"
+msgstr "AI 反思伙伴"
 
-#: static/js/review.js:110
+#: static/js/review.js:112 static/js/review.js:116
 msgid "The request could not be completed. Please reload and try again."
 msgstr "无法完成请求，请重新加载后重试。"
 
-#: static/js/review.js:125
+#: static/js/review.js:118
+msgid "Please try again."
+msgstr "请重试。"
+
+#: static/js/review.js:131
 msgid "Saved"
 msgstr "已保存"
 
-#: static/js/review.js:125
+#: static/js/review.js:131
 msgid "Unsaved changes"
 msgstr "有未保存的更改"

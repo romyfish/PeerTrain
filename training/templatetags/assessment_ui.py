@@ -4,15 +4,16 @@ from django import template
 import re
 from django.utils.html import escape, format_html
 from django.utils.safestring import mark_safe
+from django.utils.translation import gettext, gettext_noop
 
 register = template.Library()
 
 _STATUSES = {
-    1: ("Needs attention", "Needs improvement", "attention", "needs-attention"),
-    2: ("Finding balance", "Keep practising", "balance", "finding-balance"),
-    3: ("Making progress", "Good progress", "progress", "making-progress"),
-    4: ("Well handled", "Well done", "handled", "well-handled"),
-    5: ("Excellent handling", "Excellent work", "excellent", "excellent-handling"),
+    1: (gettext_noop("Needs attention"), gettext_noop("Needs improvement"), "attention", "needs-attention"),
+    2: (gettext_noop("Finding balance"), gettext_noop("Keep practising"), "balance", "finding-balance"),
+    3: (gettext_noop("Making progress"), gettext_noop("Good progress"), "progress", "making-progress"),
+    4: (gettext_noop("Well handled"), gettext_noop("Well done"), "handled", "well-handled"),
+    5: (gettext_noop("Excellent handling"), gettext_noop("Excellent work"), "excellent", "excellent-handling"),
 }
 
 
@@ -20,10 +21,10 @@ _STATUSES = {
 def assessment_status(score, overall=False):
     live_label, overall_label, tone, icon = _STATUSES.get(
         score,
-        ("Listening in progress", "Not enough evidence", "neutral", "listening-in-progress"),
+        (gettext_noop("Listening in progress"), gettext_noop("Not enough evidence"), "neutral", "listening-in-progress"),
     )
     return {
-        "label": overall_label if overall else live_label,
+        "label": gettext(overall_label if overall else live_label),
         "tone": tone,
         "icon_asset": f"images/boundary-status/{icon}.svg",
     }
@@ -32,8 +33,14 @@ def assessment_status(score, overall=False):
 @register.filter
 def boundary_highlights(value):
     """Highlight dimension names while escaping all model-supplied HTML."""
-    parts = re.split(r'(\b(?:Agency|Relationship|Safety)(?: Boundary)?\b)', str(value), flags=re.I)
+    parts = re.split(
+        r'(\b(?:Agency|Relationship|Safety)(?: Boundary)?\b|主体性(?:边界)?|关系边界|安全边界)',
+        str(value), flags=re.I,
+    )
+    dimensions = {"主体性": "agency", "主体性边界": "agency",
+                  "关系边界": "relationship", "安全边界": "safety"}
     return mark_safe(''.join(
-        str(format_html('<strong class="boundary-reference-{}">{}</strong>', part.split()[0].lower(), part))
+        str(format_html('<strong class="boundary-reference-{}">{}</strong>',
+                        dimensions.get(part, part.split()[0].lower()), part))
         if index % 2 else str(escape(part)) for index, part in enumerate(parts)
     ))

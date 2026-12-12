@@ -1,13 +1,14 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils.translation import gettext_noop
 
 
 class User(AbstractUser):
     DEMO_TRAINEE_EMAIL = "alex.chen@university.ac.uk"
 
     class Roles(models.TextChoices):
-        ADMIN = "ADMIN", "Admin"
-        TRAINEE = "TRAINEE", "Trainee"
+        ADMIN = "ADMIN", gettext_noop("Admin")
+        TRAINEE = "TRAINEE", gettext_noop("Trainee")
 
     email = models.EmailField(unique=True)
     role = models.CharField(

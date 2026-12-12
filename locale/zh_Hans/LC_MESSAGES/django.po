@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PeerTrain\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 12:31+0000\n"
+"POT-Creation-Date: 2026-12-12 09:43+0000\n"
 "PO-Revision-Date: 2026-12-11 20:00+0800\n"
 "Last-Translator: PeerTrain contributors\n"
 "Language-Team: Simplified Chinese\n"
@@ -14,7 +14,7 @@ msgstr ""
 
 #: accounts/forms.py:25 accounts/forms.py:103
 msgid "Email"
-msgstr "电子邮箱"
+msgstr "邮箱"
 
 #: accounts/forms.py:31
 msgid "Password"
@@ -26,15 +26,15 @@ msgstr "输入密码"
 
 #: accounts/forms.py:49
 msgid "Incorrect email or password."
-msgstr "电子邮箱或密码不正确。"
+msgstr "邮箱或密码不正确。"
 
 #: accounts/forms.py:74
 msgid "Repeat your password"
-msgstr "再次输入密码"
+msgstr "确认密码"
 
 #: accounts/forms.py:80
 msgid "An account with this email already exists."
-msgstr "该电子邮箱已注册。"
+msgstr "该邮箱已注册。"
 
 #: accounts/forms.py:99
 msgid "Name"
@@ -44,6 +44,14 @@ msgstr "姓名"
 msgid "Create a password"
 msgstr "设置密码"
 
+#: accounts/models.py:10 templates/auth/login.html:34
+msgid "Admin"
+msgstr "管理员"
+
+#: accounts/models.py:11 templates/auth/login.html:33
+msgid "Trainee"
+msgstr "练习者"
+
 #: accounts/views.py:56
 #, python-format
 msgid "Your trainee account for %(name)s has been created. Please sign in."
@@ -52,6 +60,26 @@ msgstr "%(name)s，你的学员账号已创建，请登录。"
 #: accounts/views.py:87
 msgid "You have been signed out."
 msgstr "你已退出登录。"
+
+#: config/localized_errors.py:10 config/localized_errors.py:28
+msgid "Permission denied"
+msgstr "权限不足"
+
+#: config/localized_errors.py:11
+msgid "You do not have permission to access this page."
+msgstr "你没有访问此页面的权限。"
+
+#: config/localized_errors.py:19
+msgid "Page not found"
+msgstr "找不到页面"
+
+#: config/localized_errors.py:20
+msgid "The page you requested could not be found."
+msgstr "无法找到你请求的页面。"
+
+#: config/localized_errors.py:29
+msgid "Your request could not be verified. Reload the page and try again."
+msgstr "无法验证请求，请重新加载页面后重试。"
 
 #: templates/auth/login.html:4 templates/auth/login.html:28
 msgid "Log In"
@@ -71,7 +99,7 @@ msgstr "还没有账号？"
 
 #: templates/auth/login.html:40
 msgid "Register here"
-msgstr "立即注册"
+msgstr "前往注册"
 
 #: templates/auth/register.html:4
 msgid "Register"
@@ -79,11 +107,11 @@ msgstr "注册"
 
 #: templates/auth/register.html:11
 msgid "Create your trainee account"
-msgstr "创建学员账号"
+msgstr "创建练习者账户"
 
 #: templates/auth/register.html:39
 msgid "Create Account"
-msgstr "创建账号"
+msgstr "创建账户"
 
 #: templates/auth/register.html:43
 msgid "Already have an account?"
@@ -93,25 +121,46 @@ msgstr "已有账号？"
 msgid "Log in"
 msgstr "登录"
 
+#: templates/includes/logo.html:11
+msgid "PeerTrain: Boundary Skill Practice for Peer Supporters"
+msgstr "PeerTrain 同伴支持边界练习"
+
+#: templates/includes/messages.html:7
+msgid "Success notifications"
+msgstr "成功通知"
+
+#: templates/includes/messages.html:29
+msgid "Close notification"
+msgstr "关闭通知"
+
+#: templates/includes/top_navigation.html:7
+msgid "PeerTrain home"
+msgstr "PeerTrain 首页"
+
 #: templates/includes/top_navigation.html:13
 #: templates/includes/top_navigation.html:28
 msgid "Primary navigation"
 msgstr "主导航"
 
-#: templates/includes/top_navigation.html:16 training/views.py:50
-#: training/views.py:258
+#: templates/includes/top_navigation.html:16
+#: templates/public/request_error.html:7 training/views.py:56
+#: training/views.py:264
 msgid "Home"
 msgstr "首页"
 
 #: templates/includes/top_navigation.html:20
-#: templates/trainee/practice_unavailable.html:9 training/views.py:51
+#: templates/trainee/practice_unavailable.html:9 training/views.py:57
 msgid "Scenarios"
-msgstr "情景"
+msgstr "练习情境"
 
 #: templates/includes/top_navigation.html:24 templates/trainee/history.html:11
-#: training/views.py:52 training/views.py:787
+#: training/views.py:58 training/views.py:795
 msgid "History"
 msgstr "历史记录"
+
+#: templates/includes/top_navigation.html:47
+msgid "Switch to English"
+msgstr "Switch to English"
 
 #: templates/includes/top_navigation.html:75
 #: templates/includes/top_navigation.html:138
@@ -136,43 +185,146 @@ msgstr "移动端主导航"
 
 #: templates/public/landing.html:13
 msgid "Welcome"
-msgstr "欢迎"
+msgstr "欢迎使用 PeerTrain"
+
+#: templates/public/landing.html:14
+msgid ""
+"PeerTrain is an AI-assisted training tool designed to help peer supporters "
+"practise challenging conversations and reflect on their approaches."
+msgstr "PeerTrain 是一个 AI 辅助的同伴支持练习工具，旨在帮助陪伴者练习具有挑战性的对话，并仔细考虑回应的方式。"
+
+#: templates/public/landing.html:15
+msgid ""
+"Through simulated role-play and feedback, explore different ways of "
+"supporting others while maintaining connection and navigating boundaries."
+msgstr "通过 AI 模拟的对话与反馈，探索不同的陪伴方式，在帮助他人的同时，恰当地把握边界。"
 
 #: templates/public/landing.html:17
 msgid "Start Training"
-msgstr "开始训练"
+msgstr "开始练习"
 
 #: templates/public/landing.html:22
 msgid "How PeerTrain works"
-msgstr "如何使用 PeerTrain"
+msgstr "PeerTrain 的使用步骤"
 
 #: templates/public/landing.html:26
 msgid "Practise"
-msgstr "练习"
+msgstr "模拟练习"
+
+#: templates/public/landing.html:27
+msgid ""
+"Engage in realistic conversations with AI-simulated help-seekers, exploring "
+"challenging situations in peer support."
+msgstr "与 AI 模拟的求助者进行贴近真实情境的对话，练习应对同伴支持中的挑战。"
 
 #: templates/public/landing.html:31
 msgid "Get feedback"
-msgstr "获取反馈"
+msgstr "AI 反馈"
+
+#: templates/public/landing.html:32
+msgid ""
+"Receive feedback on your responses, review key moments, and consider "
+"alternative ways of responding."
+msgstr "获取系统对自己回应的反馈，回顾关键对话，并考虑其他可能的回应方式。"
 
 #: templates/public/landing.html:36
 msgid "Reflect"
-msgstr "反思"
+msgstr "练后反思"
+
+#: templates/public/landing.html:37
+msgid ""
+"Reflect on your considerations, explore the feedback with an AI chatbot, or "
+"record your own thoughts."
+msgstr "回顾完整练习，与 AI 反思伙伴探讨对反馈的看法，或记录自己的思考。"
 
 #: templates/public/landing.html:43
 msgid "About this research"
 msgstr "关于本研究"
 
+#: templates/public/landing.html:45
+msgid ""
+"PeerTrain is a research prototype exploring how AI can help peer supporters "
+"develop their skills and confidence to give effective and sustainable "
+"support to others."
+msgstr "PeerTrain 是一个研究原型，旨在探索 AI 如何帮助陪伴者提升能力和信心，为他人提供有效、可持续的支持。"
+
+#: templates/public/landing.html:46
+msgid ""
+"It focuses particularly on navigating interpersonal boundaries and sensitive "
+"situations while respecting the values of peer support."
+msgstr "我们尤其关注如何在敏感情境中维护同伴支持的价值，把握人际关系的边界。"
+
+#: templates/public/landing.html:51
+msgid "What PeerTrain is — and isn't"
+msgstr "PeerTrain 的用途与局限"
+
+#: templates/public/landing.html:53
+msgid ""
+"PeerTrain is designed for training and reflection, not for providing real-"
+"world peer support, clinical advice, or crisis intervention."
+msgstr "PeerTrain 用于帮助陪伴者练习与反思，不提供真实的同伴支持、临床建议或危机干预。"
+
+#: templates/public/landing.html:54
+msgid ""
+"Its AI-simulated conversations and AI-generated feedback may be imperfect. "
+"They are intended to encourage learning and critical reflection, not to "
+"provide definitive answers about the “right” way to support someone."
+msgstr "AI 模拟的对话和生成的反馈可能存在缺陷。它们旨在促进学习与独立思考，而不是给定如何陪伴他人的唯一正确答案。"
+
+#: templates/public/landing.html:55
+msgid "PeerTrain is not a substitute for human-led training or supervision."
+msgstr "PeerTrain 不能替代由真人开展的培训和督导。"
+
 #: templates/public/landing.html:59
 msgid "Research prototype · 2026"
 msgstr "研究原型 · 2026"
+
+#: templates/trainee/chat.html:29
+msgid "Practice temporarily paused"
+msgstr "练习暂时中止"
+
+#: templates/trainee/chat.html:29
+msgid ""
+"PeerTrain couldn't continue this session reliably. Your progress has been "
+"saved. Please contact the researcher before continuing."
+msgstr "PeerTrain 暂时无法可靠地继续本次练习。你的练习进度已保存，请联系研究人员后再继续。"
+
+#: templates/trainee/chat.html:33
+msgid "Expand guidance"
+msgstr "展开指导"
+
+#: templates/trainee/chat.html:40
+msgid "Guidance"
+msgstr "练习指导"
+
+#: templates/trainee/chat.html:41
+msgid "Collapse guidance"
+msgstr "收起指导"
 
 #: templates/trainee/chat.html:65
 msgid "View guidance"
 msgstr "查看指引"
 
+#: templates/trainee/chat.html:74 templates/trainee/chat.html:208
+#: training/research_views.py:146
+msgid "Live Feedback"
+msgstr "实时反馈"
+
+#: templates/trainee/chat.html:79 templates/trainee/chat.html:202
+msgid "New boundary feedback available"
+msgstr "有新的边界反馈"
+
+#: templates/trainee/chat.html:91
+msgid "Role-play conversation"
+msgstr "模拟对话"
+
+#: templates/trainee/chat.html:100
+msgid "Jump to latest"
+msgstr "跳转到最新消息"
+
 #: templates/trainee/chat.html:108
 msgid "Retry opening"
-msgstr "重新尝试开始对话"
+msgstr "重新生成开场消息"
 
 #: templates/trainee/chat.html:109
 msgid "Reload conversation"
@@ -182,27 +334,90 @@ msgstr "重新加载对话"
 msgid "Your response"
 msgstr "你的回复"
 
+#: templates/trainee/chat.html:127
+msgid "Test replies"
+msgstr "测试回复"
+
+#: templates/trainee/chat.html:130
+msgid "Quick Test Replies"
+msgstr "快速测试回复"
+
+#: templates/trainee/chat.html:131
+msgid "Alex Chen demo account only."
+msgstr "仅供 Alex Chen 演示账号使用。"
+
+#: templates/trainee/chat.html:133
+msgid "Auto Better Reply"
+msgstr "生成较合适的回复"
+
+#: templates/trainee/chat.html:136
+msgid "Auto Poor Reply"
+msgstr "生成较欠妥的回复"
+
 #: templates/trainee/chat.html:153 templates/trainee/chat.html:238
 msgid "End session"
 msgstr "结束练习"
 
+#: templates/trainee/chat.html:155
+msgid "Send response"
+msgstr "发送回复"
+
 #: templates/trainee/chat.html:172
 msgid "Responding"
-msgstr "正在回复"
+msgstr "正在回复……"
+
+#: templates/trainee/chat.html:193
+msgid "Expand Live Feedback"
+msgstr "展开实时反馈"
+
+#: templates/trainee/chat.html:215
+msgid "Collapse Live Feedback"
+msgstr "收起实时反馈"
+
+#: templates/trainee/chat.html:219
+msgid "Close Live Feedback"
+msgstr "关闭实时反馈"
+
+#: templates/trainee/chat.html:232
+msgid "Close dialog"
+msgstr "关闭弹窗"
 
 #: templates/trainee/chat.html:236
 msgid "Leave anyway"
-msgstr "仍要离开"
+msgstr "仍然离开"
 
 #: templates/trainee/chat.html:237
-#, fuzzy
-#| msgid "End session"
 msgid "Continue session"
-msgstr "结束练习"
+msgstr "继续练习"
 
 #: templates/trainee/chat.html:244
 msgid "Preparing your session review..."
-msgstr "正在准备练习回顾…"
+msgstr "正在准备练习回顾……"
+
+#: templates/trainee/chat.html:245
+msgid ""
+"We're bringing together your conversation and feedback. This may take a "
+"moment."
+msgstr "正在汇总本次对话和反馈，请稍候。"
+
+#: templates/trainee/chat.html:256
+msgid ""
+"Peer support does not always have a single right response. Use this practice "
+"to explore what feels helpful in context, drawing on peer support values, "
+"your own judgement, and the needs of both of you."
+msgstr "同伴支持并不总有唯一正确的回应方式。请根据同伴支持的价值、结合自己的理解和判断以及双方的需要，在练习中探索哪些陪伴方式在当下情境中可能有所帮助。"
+
+#: templates/trainee/chat.html:259
+msgid "Appointment-based support mode"
+msgstr "预约制同伴支持模式"
+
+#: templates/trainee/chat.html:261
+msgid "Current help-seeker: Peer support community member"
+msgstr "当前求助者：同伴支持社群成员"
+
+#: templates/trainee/chat.html:264
+msgid "Got it!"
+msgstr "我明白了"
 
 #: templates/trainee/dashboard.html:15 templates/trainee/dashboard.html:28
 #: templates/trainee/dashboard.html:31
@@ -216,28 +431,106 @@ msgstr "近期练习"
 
 #: templates/trainee/dashboard.html:50
 msgid "Start training"
-msgstr "开始训练"
+msgstr "开始练习"
 
 #: templates/trainee/dashboard.html:203
 msgid "View history"
 msgstr "查看历史记录"
 
+#: templates/trainee/history.html:15
+msgid "Boundaries"
+msgstr "边界维度"
+
 #: templates/trainee/history.html:22 templates/trainee/session_review.html:15
+#: training/views.py:793
 msgid "All sessions"
 msgstr "所有练习"
 
-#: templates/trainee/scenarios.html:7 training/views.py:307
+#: templates/trainee/history.html:55
+msgid "No matching sessions"
+msgstr "暂无符合条件的练习"
+
+#: templates/trainee/history.html:55
+msgid "Choose another boundary or complete a new scenario."
+msgstr "可以选择其他边界维度，或完成一次新的练习。"
+
+#: templates/trainee/includes/boundary_coach_live.html:4
+msgid "Overall status"
+msgstr "整体状态"
+
+#: templates/trainee/includes/boundary_coach_live.html:7
+msgid "Reply feedback"
+msgstr "对回复的反馈"
+
+#: templates/trainee/includes/boundary_coach_live.html:12
+#, python-format
+msgid "Reply %(number)s"
+msgstr "第 %(number)s 次回应"
+
+#: templates/trainee/includes/boundary_coach_live.html:12
+msgid "Boundary tips"
+msgstr "边界提示"
+
+#: templates/trainee/includes/boundary_coach_live.html:16
+#: templates/trainee/includes/review_alternative.html:4
+msgid "An alternative reply to consider"
+msgstr "可以考虑的其他回应"
+
+#: templates/trainee/includes/chat_message.html:13
+msgid "Help-seeker"
+msgstr "求助者"
+
+#: templates/trainee/includes/chat_message.html:15
+msgid "Backup reply"
+msgstr "备用回复"
+
+#: templates/trainee/includes/chat_message.html:17
+msgid "Scenario opener"
+msgstr "情境开场"
+
+#: templates/trainee/includes/practice_guidance.html:3
+#, python-format
+msgid ""
+"This is a practice conversation with %(name)s, an <strong>AI-simulated</"
+"strong> help-seeker"
+msgstr "这是一次模拟练习，你将与 <strong>AI 模拟</strong>的求助者%(name)s进行对话。"
+
+#: templates/trainee/includes/practice_guidance.html:6
+msgid "The setting"
+msgstr "情境介绍"
+
+#: templates/trainee/includes/practice_guidance.html:10
+msgid "Your focus"
+msgstr "练习重点"
+
+#: templates/trainee/includes/practice_guidance.html:14
+msgid "Please note"
+msgstr "请注意"
+
+#: templates/trainee/includes/practice_guidance.html:15
+msgid ""
+"This is a fictional practice conversation. Avoid sharing real personal "
+"information. AI responses may be imperfect. You can end the session at any "
+"time."
+msgstr "这是一次虚构情境下的模拟练习。请避免透露真实个人信息。AI 的回应可能存在不足，你可以随时结束练习。"
+
+#: templates/trainee/includes/review_alternative.html:3
+#, python-format
+msgid "%(turn)s: An alternative reply to consider"
+msgstr "%(turn)s：可以考虑的其他回应"
+
+#: templates/trainee/scenarios.html:7 training/views.py:313
 msgid "Scenario Selection"
-msgstr "选择情景"
+msgstr "选择练习情境"
 
 #: templates/trainee/scenarios.html:11 templates/trainee/session_review.html:86
-#: training/views.py:313
+#: training/views.py:319
 msgid "Chinese practice resources are being prepared."
 msgstr "中文练习资源正在准备中。"
 
 #: templates/trainee/scenarios.html:23
 msgid "Agency"
-msgstr "自主性"
+msgstr "主体性"
 
 #: templates/trainee/scenarios.html:23
 msgid "Relationship"
@@ -249,25 +542,95 @@ msgstr "安全"
 
 #: templates/trainee/scenarios.html:30
 msgid "Start Scenario"
-msgstr "开始情景练习"
+msgstr "开始练习"
+
+#: templates/trainee/session_review.html:14
+#, python-format
+msgid "You've completed the %(boundary)s scenario!"
+msgstr "你已完成%(boundary)s练习！"
+
+#: templates/trainee/session_review.html:17
+msgid ""
+"Take a moment to review your conversation and reflect on your experience. "
+"You could explore the feedback and write down your thoughts."
+msgstr "请花一点时间回顾刚才的对话，反思自己的练习体验。你可以进一步探讨反馈，也可以记录自己的想法。"
+
+#: templates/trainee/session_review.html:20
+msgid "Feedback"
+msgstr "反馈"
+
+#: templates/trainee/session_review.html:22
+msgid "Session overview"
+msgstr "整体回顾"
+
+#: templates/trainee/session_review.html:30
+msgid ""
+"The session overview requires researcher attention. Your conversation and "
+"saved feedback are available below. Please contact the researcher."
+msgstr "本次练习的整体回顾需要研究人员检查。你仍可以在下方查看对话和已保存的反馈，请联系研究人员。"
+
+#: templates/trainee/session_review.html:32
+msgid "What worked"
+msgstr "做得好的地方"
+
+#: templates/trainee/session_review.html:35
+msgid "Areas for consideration"
+msgstr "可以进一步思考的地方"
+
+#: templates/trainee/session_review.html:41
+#: templates/trainee/session_review.html:51
+msgid "Conversation review"
+msgstr "对话回顾"
+
+#: templates/trainee/session_review.html:45
+msgid "Alternative replies to consider"
+msgstr "可以考虑的其他回应"
+
+#: templates/trainee/session_review.html:70
+#: templates/trainee/session_review.html:72
+msgid "Reflection"
+msgstr "反思"
+
+#: templates/trainee/session_review.html:71
+msgid ""
+"The AI-generated feedback offers one perspective on your practice, not a "
+"definitive judgement. Consider what fits your context and what doesn't, and "
+"feel free to question or disagree with it."
+msgstr "AI 生成的反馈只是看待你这次练习的一种角度，并非绝对的判断。你可以思考哪些反馈符合当时的情境、哪些并不适合，也可以提出任何疑问或不同意见。"
 
 #: templates/trainee/session_review.html:73
 msgid "Reflect with AI"
-msgstr "与 AI 一起反思"
+msgstr "与 AI 讨论反思"
 
 #: templates/trainee/session_review.html:74
 #: templates/trainee/session_review.html:99
 msgid "My notes"
 msgstr "我的笔记"
 
+#: templates/trainee/session_review.html:80
+msgid "Reflection AI"
+msgstr "AI 反思伙伴"
+
+#: templates/trainee/session_review.html:85
+msgid ""
+"Reflection AI is unavailable. Your message has been saved. Please contact "
+"the researcher before continuing."
+msgstr "AI 反思功能暂时不可用。你的消息已保存，请联系研究人员后再继续。"
+
 #: templates/trainee/session_review.html:91
 #: templates/trainee/session_review.html:92
 msgid "Ask or share your thoughts…"
-msgstr "提问或分享你的想法…"
+msgstr "提出你的问题，或分享你的想法……"
 
 #: templates/trainee/session_review.html:92
 msgid "Send reflection"
 msgstr "发送反思"
+
+#: templates/trainee/session_review.html:100
+msgid ""
+"Write down any thoughts, observations, or things you'd like to remember for "
+"future practice…"
+msgstr "记录你的思考、观察，或希望在今后的陪伴中注意的事情……"
 
 #: templates/trainee/session_review.html:101
 msgid "Save"
@@ -277,56 +640,203 @@ msgstr "保存"
 msgid "Message the AI help-seeker..."
 msgstr "向 AI 求助者发送消息…"
 
-#: training/views.py:102 training/views.py:368
+#: training/research_views.py:39
+msgid "Invalid feedback event."
+msgstr "反馈操作无效。"
+
+#: training/research_views.py:44 training/research_views.py:47
+msgid "Invalid turn."
+msgstr "轮次无效。"
+
+#: training/templatetags/assessment_ui.py:12
+msgid "Needs attention"
+msgstr "需要留意"
+
+#: training/templatetags/assessment_ui.py:12
+msgid "Needs improvement"
+msgstr "仍有提升空间"
+
+#: training/templatetags/assessment_ui.py:13
+msgid "Finding balance"
+msgstr "逐渐探索平衡"
+
+#: training/templatetags/assessment_ui.py:13
+msgid "Keep practising"
+msgstr "继续探索与练习"
+
+#: training/templatetags/assessment_ui.py:14
+msgid "Making progress"
+msgstr "有所进步"
+
+#: training/templatetags/assessment_ui.py:14
+msgid "Good progress"
+msgstr "不错的进步"
+
+#: training/templatetags/assessment_ui.py:15
+msgid "Well handled"
+msgstr "处理得当"
+
+#: training/templatetags/assessment_ui.py:15
+msgid "Well done"
+msgstr "处理得当"
+
+#: training/templatetags/assessment_ui.py:16
+msgid "Excellent handling"
+msgstr "处理得很好"
+
+#: training/templatetags/assessment_ui.py:16
+msgid "Excellent work"
+msgstr "表现出色"
+
+#: training/templatetags/assessment_ui.py:24
+msgid "Listening in progress"
+msgstr "评估中……"
+
+#: training/templatetags/assessment_ui.py:24
+msgid "Not enough evidence"
+msgstr "暂未形成整体评估"
+
+#: training/views.py:30
+msgid "Agency Boundary"
+msgstr "主体性边界"
+
+#: training/views.py:31
+msgid "Relationship Boundary"
+msgstr "关系边界"
+
+#: training/views.py:32
+msgid "Safety Boundary"
+msgstr "安全边界"
+
+#: training/views.py:97 training/views.py:111
+msgid "Invalid message request."
+msgstr "消息请求无效。"
+
+#: training/views.py:108 training/views.py:374
 msgid "This session has ended."
 msgstr "本次练习已结束。"
 
-#: training/views.py:316
+#: training/views.py:117
+msgid "This turn is pending. Please contact the researcher."
+msgstr "本轮对话仍在处理中，请联系研究人员。"
+
+#: training/views.py:119 training/views.py:457
+msgid "A request is already being processed."
+msgstr "正在处理你的消息，请稍候。"
+
+#: training/views.py:122
+msgid "Wait for the help-seeker before replying."
+msgstr "请等待求助者发来消息后再回复。"
+
+#: training/views.py:124 training/views.py:500
+msgid "Maximum exchanges reached. Finish the session to review your feedback."
+msgstr "已达到对话轮数上限。结束练习后即可查看反馈。"
+
+#: training/views.py:322
 msgid "Practice unavailable"
 msgstr "暂无法练习"
 
-#: training/views.py:336
+#: training/views.py:342
 msgid "This session has already been completed."
 msgstr "本次练习已完成。"
 
-#: training/views.py:350
+#: training/views.py:356
 msgid "Demo replies are unavailable for Chinese sessions."
 msgstr "中文练习暂不提供演示回复。"
 
-#: training/views.py:353
+#: training/views.py:359
 msgid "Chinese sessions use the PSO persona."
 msgstr "中文练习使用 PSO 角色。"
 
-#: training/views.py:371
+#: training/views.py:377
 msgid ""
 "A request is already being processed. Please contact the researcher if it "
 "remains pending."
 msgstr "正在处理请求。如果长时间未完成，请联系研究人员。"
 
-#: training/views.py:377
+#: training/views.py:383
 msgid "Reply at least once before ending this session."
 msgstr "请至少回复一次，再结束练习。"
 
-#: training/views.py:392
+#: training/views.py:398
 msgid "This session cannot advance."
 msgstr "本次练习暂时无法继续。"
 
-#: training/views.py:622
+#: training/views.py:401
+msgid "A turn needs researcher attention."
+msgstr "有一轮对话需要研究人员检查。"
+
+#: training/views.py:413
+msgid "Choose a valid persona."
+msgstr "请选择有效的人物设定。"
+
+#: training/views.py:444
+msgid "This conversation has already started and cannot create a new opening."
+msgstr "对话已经开始，无法再次生成开场消息。"
+
+#: training/views.py:481 training/views.py:526
+msgid "Quick test replies are only available for the Alex Chen demo account."
+msgstr "快速测试回复仅供 Alex Chen 演示账号使用。"
+
+#: training/views.py:486
+msgid "Quick test replies require JavaScript."
+msgstr "快速测试回复需要启用 JavaScript。"
+
+#: training/views.py:490
+msgid "Wait for the AI help-seeker to open the conversation first."
+msgstr "请等待 AI 求助者发来开场消息。"
+
+#: training/views.py:509
+msgid "Choose either a better or a poor test reply."
+msgstr "请选择要生成较合适还是较欠妥的测试回复。"
+
+#: training/views.py:518 training/views.py:557
+msgid ""
+"Development test reply generation failed. Please contact the researcher."
+msgstr "无法生成测试回复，请联系研究人员。"
+
+#: training/views.py:540
+msgid ""
+"Maximum exchanges reached for this prototype session. Finish the session to "
+"review your feedback."
+msgstr "已达到对话轮数上限。结束练习后即可查看反馈。"
+
+#: training/views.py:628
 msgid "Reply could not be empty."
 msgstr "回复不能为空。"
 
-#: training/views.py:629
+#: training/views.py:635
 msgid "Role-play Chat"
-msgstr "角色扮演对话"
+msgstr "模拟对话"
 
-#: training/views.py:695
+#: training/views.py:689
+msgid "Invalid reflection request."
+msgstr "反思请求无效。"
+
+#: training/views.py:691
+msgid "Enter a reflection of up to 12,000 characters."
+msgstr "请输入不超过 12,000 字符的反思。"
+
+#: training/views.py:694
+msgid ""
+"Reflection AI is unavailable. Your message is saved; please contact the "
+"researcher before continuing."
+msgstr "AI 反思功能暂时不可用。你的消息已保存，请联系研究人员后再继续。"
+
+#: training/views.py:698
+msgid ""
+"Reflection AI is unavailable. Please contact the researcher before "
+"continuing."
+msgstr "AI 反思功能暂时不可用。请联系研究人员后再继续。"
+
+#: training/views.py:701
 msgid "Unknown review action."
 msgstr "无法识别此操作。"
 
-#: training/views.py:699 training/views.py:700
+#: training/views.py:705 training/views.py:706
 msgid "Saved"
 msgstr "已保存"
 
-#: training/views.py:713
+#: training/views.py:719
 msgid "Session Review"
 msgstr "练习回顾"

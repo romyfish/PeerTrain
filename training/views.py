@@ -12,12 +12,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, gettext_noop
 
 from accounts.decorators import role_required
 from training.content import boundary_framework_for
 from training.localization import (CHINESE, ENGLISH, practice_guidance, practice_ready,
     scenario_cards, session_scenario)
+from training.practice_time import local_practice_time
 from training.prompts import ROLEPLAY_SCENARIOS
 from training.forms import ChatMessageForm
 from training.models import FeedbackReviewItem, Message, PlatformSetting, Reflection, Scenario, TrainingSession, TurnAssessment
@@ -25,6 +26,12 @@ from training.services.ai import (build_boundary_status_indicator, generate_ai_o
     generate_ai_reply, generate_demo_trainee_reply, generate_feedback)
 from training.services.assessment import assess_turn, ensure_reflection_opening, reflect, lock_session
 from training.services.suspension import PracticeFailure, pause, PAUSE_MESSAGE, PAUSE_TITLE
+
+BOUNDARY_LABELS = {
+    "AGENCY": gettext_noop("Agency Boundary"),
+    "RELATIONSHIP": gettext_noop("Relationship Boundary"),
+    "SAFETY": gettext_noop("Safety Boundary"),
+}
 
 logger = logging.getLogger(__name__)
 from training.services.progress import (
@@ -63,7 +70,7 @@ def _app_context(request, current_page, title, is_admin=False):
 
 
 def _paused_result():
-    return {"ok": False, "status": 409, "code": "session_paused", "error": PAUSE_TITLE + "\n" + PAUSE_MESSAGE}
+    return {"ok": False, "status": 409, "code": "session_paused", "error": _(PAUSE_TITLE) + "\n" + _(PAUSE_MESSAGE)}
 
 
 def _complete_pending_turn(session, user_message):
@@ -88,7 +95,7 @@ def _process_chat_turn(session, content, max_exchanges, *, user_response_source=
         try:
             request_id = uuid.UUID(str(request_id))
         except ValueError:
-            return {"ok": False, "status": 400, "code": "invalid_request", "error": "Invalid message request."}
+            return {"ok": False, "status": 400, "code": "invalid_request", "error": _("Invalid message request.")}
     cleaned_content = (content or '').strip()
     if not cleaned_content:
         return {"ok": False, "status": 400, "code": "empty_message", "error": "Reply could not be empty."}
@@ -102,20 +109,20 @@ def _process_chat_turn(session, content, max_exchanges, *, user_response_source=
             return {"ok": False, "status": 409, "code": "session_complete", "error": _("This session has ended.")}
         if request_id:
             if Message.objects.filter(request_id=request_id).exclude(session=session).exists():
-                return {'ok': False, 'status': 400, 'code': 'invalid_request', 'error': 'Invalid message request.'}
+                return {'ok': False, 'status': 400, 'code': 'invalid_request', 'error': _('Invalid message request.')}
             previous = session.messages.filter(request_id=request_id, sender_type='USER').first()
             if previous:
                 reply = session.messages.filter(sender_type='AI', pk__gt=previous.pk).first()
                 if reply:
                     return {"ok": True, "user_message": previous, "ai_message": reply, "notice": ""}
-                return {"ok": False, "status": 409, "code": "turn_pending", "error": "This turn is pending. Please contact the researcher."}
+                return {"ok": False, "status": 409, "code": "turn_pending", "error": _("This turn is pending. Please contact the researcher.")}
         if session.processing:
-            return {"ok": False, "status": 409, "code": "turn_pending", "error": "A request is already being processed."}
+            return {"ok": False, "status": 409, "code": "turn_pending", "error": _("A request is already being processed.")}
         latest = session.messages.last()
         if latest is None or latest.sender_type != 'AI':
-            return {"ok": False, "status": 409, "code": "roleplay_not_started", "error": "Wait for the help-seeker before replying."}
+            return {"ok": False, "status": 409, "code": "roleplay_not_started", "error": _("Wait for the help-seeker before replying.")}
         if session.messages.filter(sender_type='USER').count() >= max_exchanges:
-            return {"ok": False, "status": 409, "code": "turn_limit", "error": "Maximum exchanges reached. Finish the session to review your feedback."}
+            return {"ok": False, "status": 409, "code": "turn_limit", "error": _("Maximum exchanges reached. Finish the session to review your feedback.")}
         user_message = Message.objects.create(session=session, sender_type='USER', content=cleaned_content,
             response_source=user_response_source, request_id=request_id)
         session.processing = True
@@ -321,6 +328,7 @@ def _practice_unavailable(request, session=None):
 
 @login_required
 @role_required("TRAINEE")
+@local_practice_time
 def chat_view(request, session_id):
     is_ajax = _is_ajax_chat_request(request)
     session = get_object_or_404(
@@ -363,7 +371,7 @@ def chat_view(request, session_id):
         if session.status == 'COMPLETED' and is_ajax and request.POST.get("action") == "finish":
             return JsonResponse({"ok": True, "review_url": reverse("session_review", args=[session.id])})
         if session.status == 'PAUSED':
-            return _chat_json_error(PAUSE_TITLE + "\n" + PAUSE_MESSAGE, 409, code='session_paused', can_send=False, session=session, request=request)
+            return _chat_json_error(_(PAUSE_TITLE) + "\n" + _(PAUSE_MESSAGE), 409, code='session_paused', can_send=False, session=session, request=request)
         if session.status != 'IN_PROGRESS':
             return _chat_json_error(_('This session has ended.'), 409, code='session_complete', can_send=False)
         action = request.POST.get("action", "send")
@@ -392,7 +400,7 @@ def chat_view(request, session_id):
                     return _chat_json_error(_('This session cannot advance.'), 409, can_send=False)
                 latest = session.messages.last()
                 if latest and latest.sender_type == 'USER':
-                    return _chat_json_error('A turn needs researcher attention.', 409, can_send=False)
+                    return _chat_json_error(_('A turn needs researcher attention.'), 409, can_send=False)
                 session.status = TrainingSession.Statuses.COMPLETED
                 session.end_time = timezone.now()
                 session.ended_early = user_turns < 4
@@ -404,7 +412,7 @@ def chat_view(request, session_id):
         if action == "select_persona":
             persona = request.POST.get("persona", "pso")
             if persona not in {"pso", "student"}:
-                return _chat_json_error("Choose a valid persona.", 400)
+                return _chat_json_error(_("Choose a valid persona."), 400)
             if not session.messages.exists():
                 TrainingSession.objects.filter(pk=session.pk, persona="").update(persona=persona)
             session.refresh_from_db()
@@ -435,7 +443,7 @@ def chat_view(request, session_id):
                 return redirect("chat", session_id=session.id)
 
             if session.messages.exists():
-                error = "This conversation has already started and cannot create a new opening."
+                error = _("This conversation has already started and cannot create a new opening.")
                 if is_ajax:
                     return _chat_json_error(
                         error,
@@ -448,14 +456,14 @@ def chat_view(request, session_id):
             TrainingSession.objects.filter(pk=session.pk, persona="").update(persona="pso")
             session.refresh_from_db()
             if not TrainingSession.objects.filter(pk=session.pk, status='IN_PROGRESS', processing=False).update(processing=True, processing_token=uuid.uuid4()):
-                return _chat_json_error('A request is already being processed.', 409, code='turn_pending', can_send=False)
+                return _chat_json_error(_('A request is already being processed.'), 409, code='turn_pending', can_send=False)
             session.refresh_from_db()
             try:
                 opening_message = generate_ai_opening(session)
             except Exception as exc:
                 pause(session, exc.category if isinstance(exc, PracticeFailure) else 'OPENING_GENERATION_FAILED')
                 if is_ajax:
-                    return _chat_json_error(PAUSE_TITLE + "\n" + PAUSE_MESSAGE, 409, code='session_paused', can_send=False, session=session, request=request)
+                    return _chat_json_error(_(PAUSE_TITLE) + "\n" + _(PAUSE_MESSAGE), 409, code='session_paused', can_send=False, session=session, request=request)
                 return redirect('chat', session_id=session.pk)
             TrainingSession.objects.filter(pk=session.pk, processing_token=session.processing_token).update(processing=False)
             session.refresh_from_db()
@@ -472,16 +480,16 @@ def chat_view(request, session_id):
         if action == "prepare_auto_reply":
             if not demo_allowed:
                 return _chat_json_error(
-                    "Quick test replies are only available for the Alex Chen demo account.",
+                    _("Quick test replies are only available for the Alex Chen demo account."),
                     403,
                     code="test_reply_forbidden",
                 )
             if not is_ajax:
-                messages.warning(request, "Quick test replies require JavaScript.")
+                messages.warning(request, _("Quick test replies require JavaScript."))
                 return redirect("chat", session_id=session.id)
             if not session.messages.filter(sender_type=Message.SenderTypes.AI).exists():
                 return _chat_json_error(
-                    "Wait for the AI help-seeker to open the conversation first.",
+                    _("Wait for the AI help-seeker to open the conversation first."),
                     409,
                     code="roleplay_not_started",
                 )
@@ -491,7 +499,7 @@ def chat_view(request, session_id):
             ).count()
             if existing_user_turns >= settings_obj.max_exchanges_per_session:
                 return _chat_json_error(
-                    "Maximum exchanges reached. Finish the session to review your feedback.",
+                    _("Maximum exchanges reached. Finish the session to review your feedback."),
                     409,
                     code="turn_limit",
                     can_send=False,
@@ -500,7 +508,7 @@ def chat_view(request, session_id):
             quality = request.POST.get("quality", "")
             if quality not in {"helpful", "unhelpful"}:
                 return _chat_json_error(
-                    "Choose either a better or a poor test reply.",
+                    _("Choose either a better or a poor test reply."),
                     400,
                     code="invalid_reply_quality",
                 )
@@ -509,7 +517,7 @@ def chat_view(request, session_id):
             except Exception:
                 logger.exception("Could not prepare a test reply for session %s.", session.id)
                 return _chat_json_error(
-                    "Development test reply generation failed. Please contact the researcher.",
+                    _("Development test reply generation failed. Please contact the researcher."),
                     500,
                     code="test_reply_failed",
                 )
@@ -517,7 +525,7 @@ def chat_view(request, session_id):
 
         if action in {"auto_helpful", "auto_unhelpful"}:
             if not demo_allowed:
-                error = "Quick test replies are only available for the Alex Chen demo account."
+                error = _("Quick test replies are only available for the Alex Chen demo account.")
                 if is_ajax:
                     return _chat_json_error(error, 403, code="test_reply_forbidden")
                 messages.warning(
@@ -531,8 +539,8 @@ def chat_view(request, session_id):
             ).count()
             if existing_user_turns >= settings_obj.max_exchanges_per_session:
                 error = (
-                    "Maximum exchanges reached for this prototype session. "
-                    "Finish the session to review your feedback."
+                    _("Maximum exchanges reached for this prototype session. "
+                      "Finish the session to review your feedback.")
                 )
                 if is_ajax:
                     return _chat_json_error(
@@ -548,7 +556,7 @@ def chat_view(request, session_id):
             try:
                 auto_reply = generate_demo_trainee_reply(session, quality)
             except Exception:
-                return _chat_json_error('Development test reply generation failed. Please contact the researcher.', 503, code='test_reply_failed')
+                return _chat_json_error(_('Development test reply generation failed. Please contact the researcher.'), 503, code='test_reply_failed')
             result = _process_chat_turn(
                 session,
                 auto_reply.content,
@@ -660,6 +668,7 @@ def reflection_view(request, session_id):
 
 @login_required
 @role_required("TRAINEE")
+@local_practice_time
 def session_review_view(request, session_id):
     session = get_object_or_404(
         TrainingSession.objects.select_related("scenario", "user"),
@@ -680,16 +689,16 @@ def session_review_view(request, session_id):
             try:
                 request_id = uuid.UUID(request.POST.get("request_id", ""))
             except ValueError:
-                return JsonResponse({"ok": False, "error": "Invalid reflection request."}, status=400)
+                return JsonResponse({"ok": False, "error": _("Invalid reflection request.")}, status=400)
             if not content or len(content) > 12000:
-                return JsonResponse({"ok": False, "error": "Enter a reflection of up to 12,000 characters."}, status=400)
+                return JsonResponse({"ok": False, "error": _("Enter a reflection of up to 12,000 characters.")}, status=400)
             try:
                 if not reflect(session, feedback, content, request_id):
-                    return JsonResponse({"ok": False, "code": "reflection_attention", "error": "Reflection AI is unavailable. Your message is saved; please contact the researcher before continuing.",
+                    return JsonResponse({"ok": False, "code": "reflection_attention", "error": _("Reflection AI is unavailable. Your message is saved; please contact the researcher before continuing."),
                         "messages": list(session.reflection_messages.values('sender_type', 'content'))}, status=503)
             except Exception:
                 logger.warning("Reflection unavailable for session %s", session.pk)
-                return JsonResponse({"ok": False, "error": "Reflection AI is unavailable. Please contact the researcher before continuing."}, status=503)
+                return JsonResponse({"ok": False, "error": _("Reflection AI is unavailable. Please contact the researcher before continuing.")}, status=503)
             return JsonResponse({"ok": True, "messages": list(session.reflection_messages.values("sender_type", "content"))})
         if action != "save_notes":
             return JsonResponse({"ok": False, "error": _("Unknown review action.")}, status=400)
@@ -701,7 +710,7 @@ def session_review_view(request, session_id):
         return redirect("session_review", session_id=session.id)
     examples = list(feedback.review_items.all()) if feedback else []
     from training.services.review import review_timeline
-    timeline = review_timeline(session, feedback)
+    timeline = review_timeline(session, feedback, language=request.LANGUAGE_CODE)
     alternative_turns = []
     alternative_count = 0
     for turn in timeline:
@@ -712,6 +721,8 @@ def session_review_view(request, session_id):
             alternative_count += count
     context = _app_context(request, "history", _("Session Review"))
     context.update(session=session, feedback=feedback, timeline=timeline, examples=examples,
+        boundary_label=(_(BOUNDARY_LABELS.get(session.scenario.boundary_type, session.scenario.boundary_type.title()))
+                         if request.LANGUAGE_CODE == CHINESE else session.scenario.boundary_type.title()),
         reflection_resources_unavailable=not resources_ready,
         alternative_turns=alternative_turns, alternative_count=alternative_count,
         reflection=getattr(session, "reflection", None),
@@ -769,7 +780,7 @@ def history_view(request):
         boundary_filters.append(
             {
                 "key": key,
-                "label": label,
+                "label": _(BOUNDARY_LABELS.get(key, label)),
                 "count": sum(
                     key in session.history_boundary_keys for session in all_sessions
                 ),
@@ -778,11 +789,11 @@ def history_view(request):
         )
     selected_label = next(
         (
-            label
+            _(BOUNDARY_LABELS.get(key, label))
             for key, label in FeedbackReviewItem.BoundaryKeys.choices
             if key == selected_boundary
         ),
-        "All sessions",
+        _("All sessions"),
     )
     context = _app_context(request, "history", _("History"))
     context.update(

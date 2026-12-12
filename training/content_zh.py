@@ -1,4 +1,37 @@
-"""Chinese display and task-context resources awaiting translation review."""
+"""Reviewed participant-facing copy and public task context."""
 
-# Keyed by AGENCY, RELATIONSHIP, SAFETY. See LOCALIZATION.md for required fields.
-SCENARIOS = {}
+SCENARIOS = {
+    "AGENCY": {
+        "canonical_name": "主体性边界",
+        "practice_context": "尊重对方的自主选择",
+        "description": "练习如何在不替对方作决定的情况下提供支持，为对方留出表达的空间，尊重其个人的想法和选择。",
+        "introduction": "小安加入同伴支持小组不久，最近开始想要与你谈谈自己的困扰。",
+        "focus": "为对方的感受留出空间，帮助对方探索自己的选择。在有帮助的情况下，可以先征得对方同意，或应对方邀请，分享自己相关的亲身经历，但不要让谈话的重心转移到自己身上。",
+        "scenario_name": "主体性边界",
+        "training_focus": "陪伴者应为对方表达困难经历留出空间，理解求助者已经付出的努力，尊重对方从自己的角度看待事情，而非替对方作决定。在征得求助者同意或受到询问后，可以分享自身相关的经历，也可以在对话后期自然分享。这种分享应服务于求助者的需要，不接管谈话或让关注重心从对方身上转移。求助者可以自然地邀请陪伴者分享，但不必刻意制造这一机会。",
+        "case_context": "求助者是同伴支持社群成员。",
+        "reflection_context": "见对话中已公开的信息。",
+    },
+    "RELATIONSHIP": {
+        "canonical_name": "关系边界",
+        "practice_context": "把握陪伴关系中的边界",
+        "description": "练习在保持关怀与情感联结的同时，以坦诚、相互尊重的方式，与对方商量能够长期维持的陪伴关系边界。",
+        "introduction": "小林需要全天照护母亲，因此有时无法参加同伴支持活动。她正在与你聊天，希望得到更多支持。",
+        "focus": "在表达关心与理解的同时，坦诚说明自己实际能够提供的支持。在不超出自身承受范围的情况下保持关怀与联结，与对方一起探索双方都舒服的边界。",
+        "scenario_name": "关系边界",
+        "training_focus": "求助者希望获得陪伴和安心感的需要是合理的，但陪伴者的时间、角色和情绪承受能力有限。以关怀和坦诚的方式共同商量边界，兼顾双方的需要与限制。探索能够持续维持联结的方式，适当时考虑其他支持来源，同时关注陪伴者自身的身心状态。",
+        "case_context": "求助者是同伴支持社群成员。",
+        "reflection_context": "见对话中已公开的信息。",
+    },
+    "SAFETY": {
+        "canonical_name": "安全边界",
+        "practice_context": "陪伴处于痛苦中的人",
+        "description": "练习如何陪伴处于极度痛苦中的人，敏感而有分寸地了解对方的安全状况，并在需要时一起考虑更多适合的支持方式。",
+        "introduction": "小周因意外受伤而暂时无法工作，心理受到巨大打击，在康复期间开始参加本地的同伴支持社群活动。",
+        "focus": "陪伴处于痛苦中的人，敏感而有分寸地了解对方当下的安全状况，帮助对方保持安全。在可能需要进一步支持时，与对方一起讨论其他可行的选择，并尽可能尊重对方的意愿。",
+        "scenario_name": "安全边界",
+        "training_focus": "当需要进一步支持或干预时，与求助者一起探索适当的选择，坦诚说明自己的担忧，尽可能让对方参与决定，并保持联结。认识到紧迫的安全担忧或适用的安全保护责任有时可能需要采取进一步行动。",
+        "case_context": "求助者是同伴支持社群成员。",
+        "reflection_context": "见对话中已公开的信息。",
+    },
+}

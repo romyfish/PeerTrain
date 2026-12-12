@@ -1499,3 +1499,7 @@
 .peertrain-completion-overlay { text-align: center; }
 .peertrain-completion-overlay .spinner-border { margin-bottom: 1.25rem; color: var(--peertrain-primary); }
 .peertrain-completion-overlay p { margin-bottom: 0; }
+
+.peertrain-chat-heading h1:lang(zh-hans) {
+  white-space: normal;
+}

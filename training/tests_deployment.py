@@ -29,6 +29,7 @@ class DeploymentTests(TestCase):
         scenario = Scenario.objects.first()
         included = TrainingSession.objects.create(
             user=alex, scenario=scenario, status=TrainingSession.Statuses.COMPLETED,
+            persona="pso", language="zh-hans",
         )
         cutoff = datetime(2026, 11, 1, tzinfo=ZoneInfo("Europe/London"))
         TrainingSession.objects.filter(pk=included.pk).update(start_time=cutoff)
@@ -54,7 +55,8 @@ class DeploymentTests(TestCase):
             with closing(sqlite3.connect(output)) as database:
                 self.assertEqual(database.execute("PRAGMA integrity_check").fetchone()[0], "ok")
                 self.assertEqual(database.execute("PRAGMA foreign_key_check").fetchall(), [])
-                self.assertEqual(database.execute("SELECT id FROM training_trainingsession").fetchall(), [(included.pk,)])
+                self.assertEqual(database.execute("SELECT id, language FROM training_trainingsession").fetchall(),
+                                 [(included.pk, "zh-hans")])
                 self.assertEqual(database.execute("SELECT content, created_at FROM training_message").fetchone(),
                                  ("Demo message", message.created_at.replace(tzinfo=None).isoformat(" ")))
                 self.assertEqual(database.execute("SELECT COUNT(*) FROM training_feedback").fetchone()[0], 1)

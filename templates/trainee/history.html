@@ -12,7 +12,7 @@
   </header>
   <div class="peertrain-history-layout">
     <aside class="peertrain-boundary-filters">
-      <h2>Boundaries</h2>
+      <h2>{% translate "Boundaries" %}</h2>
       <a
         href="{% url 'history' %}"
         class="peertrain-boundary-filter{% if not selected_boundary %} active{% endif %}"
@@ -52,7 +52,7 @@
           {% endfor %}
         </div>
       {% else %}
-        <div class="peertrain-empty-state"><i class="bi bi-clock-history"></i><h3>No matching sessions</h3><p>Choose another boundary or complete a new scenario.</p></div>
+        <div class="peertrain-empty-state"><i class="bi bi-clock-history"></i><h3>{% translate "No matching sessions" %}</h3><p>{% translate "Choose another boundary or complete a new scenario." %}</p></div>
       {% endif %}
     </section>
   </div>

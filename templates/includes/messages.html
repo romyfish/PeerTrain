@@ -1,9 +1,10 @@
+{% load i18n %}
 {% if messages %}
   <div
     class="peertrain-toast-region"
     aria-live="polite"
     aria-atomic="true"
-    aria-label="Success notifications"
+    aria-label="{% translate "Success notifications" %}"
   >
     {% for message in messages %}
       {% if "success" in message.tags %}
@@ -25,7 +26,7 @@
               type="button"
               class="btn-close me-3"
               data-bs-dismiss="toast"
-              aria-label="Close notification"
+              aria-label="{% translate "Close notification" %}"
             ></button>
           </div>
         </div>

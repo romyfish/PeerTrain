@@ -1,7 +1,13 @@
 """Shared, read-only presentation of current and historical session turns."""
 
 
-def review_timeline(session, feedback):
+def turn_label(number, language):
+    if language == "zh-hans":
+        return f"第 {number} 轮" if number else "开场"
+    return f"Turn {number}" if number else "Opening"
+
+
+def review_timeline(session, feedback, *, language="en"):
     """Number trainee replies in transcript order; following AI replies share that turn."""
     examples = list(feedback.review_items.all()) if feedback else []
     timeline = []
@@ -19,7 +25,7 @@ def review_timeline(session, feedback):
             turn_examples.append({'better_reply': alternative,
                                   'why_it_matters': record.get('alternative_reason', '')})
         timeline.append({'message': message, 'turn_number': number or None,
-                         'turn_label': f'Turn {number}' if number else 'Opening',
+                         'turn_label': turn_label(number, language),
                          'show_label': is_trainee or not timeline,
                          'assessment': assessment, 'examples': turn_examples})
     return timeline

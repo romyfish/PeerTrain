@@ -53,7 +53,7 @@ class BrowserUpdateTests(StaticLiveServerTestCase):
             }])
             page = context.new_page()
             page.goto(f'{self.live_server_url}/zh-hans/sessions/{practice.pk}/chat/')
-            page.get_by_role('link', name='English', exact=True).click()
+            page.get_by_role('link', name='Switch to English', exact=True).click()
             dialog = page.locator('[data-session-dialog]')
             expect(dialog).to_contain_text('练习进行中')
             dialog.locator('[data-session-leave]').click()
@@ -66,7 +66,7 @@ class BrowserUpdateTests(StaticLiveServerTestCase):
             dialog_types = []
             page.on('dialog', lambda warning: (dialog_types.append(warning.type), warning.dismiss()))
             with page.expect_event('dialog'):
-                page.get_by_role('link', name='中文', exact=True).click(no_wait_after=True)
+                page.get_by_role('link', name='切换至简体中文', exact=True).click(no_wait_after=True)
             expect(page).to_have_url(review)
             expect(page.locator('#review-notes')).to_have_value('Unsaved note')
             self.assertEqual(dialog_types, ['beforeunload'])

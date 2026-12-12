@@ -11,15 +11,15 @@
 <div class="peertrain-review {{ scenario_meta.theme_class }}">
   <header class="mb-3">
     <div class="review-title-row">
-      <h1>You've completed the {{ session.scenario.boundary_type|title }} scenario!</h1>
+      <h1>{% blocktranslate with boundary=boundary_label %}You've completed the {{ boundary }} scenario!{% endblocktranslate %}</h1>
       <a href="{% url 'history' %}">{% translate "All sessions" %} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
     </div>
-    <p>Take a moment to review your conversation and reflect on your experience. You could explore the feedback and write down your thoughts.</p>
+    <p>{% translate "Take a moment to review your conversation and reflect on your experience. You could explore the feedback and write down your thoughts." %}</p>
   </header>
   <div class="review-columns">
-    <div class="review-feedback" role="group" aria-label="Feedback">
+    <div class="review-feedback" role="group" aria-label="{% translate "Feedback" %}">
       <section class="review-overview" aria-labelledby="overview-heading">
-        <div class="review-overview-heading"><h3 id="overview-heading"><button type="button" class="review-accordion-toggle" aria-expanded="true" aria-controls="review-overview-content" data-review-toggle><span>Session overview</span>
+        <div class="review-overview-heading"><h3 id="overview-heading"><button type="button" class="review-accordion-toggle" aria-expanded="true" aria-controls="review-overview-content" data-review-toggle><span>{% translate "Session overview" %}</span>
         {% assessment_status feedback.overall_score overall=True as overall_status %}
         <span class="review-overall-status peertrain-assessment-{{ overall_status.tone }}">
           <img class="peertrain-assessment-icon" src="{% static overall_status.icon_asset %}" width="28" height="28" alt="" aria-hidden="true">
@@ -27,28 +27,28 @@
         </span>
         <i class="bi bi-chevron-down" aria-hidden="true"></i></button></h3></div>
         <div class="review-overview-content" id="review-overview-content">
-        {% if session.review_attention_at %}<p role="alert">The session overview requires researcher attention. Your conversation and saved feedback are available below. Please contact the researcher.</p>{% endif %}
+        {% if session.review_attention_at %}<p role="alert">{% translate "The session overview requires researcher attention. Your conversation and saved feedback are available below. Please contact the researcher." %}</p>{% endif %}
         {% if feedback.overview %}<p class="review-overall-copy">{{ feedback.overview|boundary_highlights }}</p>{% endif %}
-        <section class="review-summary-card review-summary-strengths"><h4><i class="bi bi-check-circle" aria-hidden="true"></i> What worked</h4>
+        <section class="review-summary-card review-summary-strengths"><h4><i class="bi bi-check-circle" aria-hidden="true"></i> {% translate "What worked" %}</h4>
           <ul>{% for strength in feedback.strength_list %}<li>{{ strength|boundary_highlights }}</li>{% endfor %}</ul>
         </section>
-        <section class="review-summary-card review-summary-considerations"><h4><i class="bi bi-arrow-right-circle" aria-hidden="true"></i> Areas for consideration</h4>
+        <section class="review-summary-card review-summary-considerations"><h4><i class="bi bi-arrow-right-circle" aria-hidden="true"></i> {% translate "Areas for consideration" %}</h4>
           <ul>{% for consideration in feedback.improvement_list %}<li>{{ consideration|boundary_highlights }}</li>{% endfor %}</ul>
         </section>
         </div>
       </section>
       <section class="review-conversation" aria-labelledby="conversation-heading">
-      <h3 id="conversation-heading"><button type="button" class="review-accordion-toggle" aria-expanded="true" aria-controls="review-conversation-content" data-review-toggle><span>Conversation review</span><i class="bi bi-chevron-down" aria-hidden="true"></i></button></h3>
+      <h3 id="conversation-heading"><button type="button" class="review-accordion-toggle" aria-expanded="true" aria-controls="review-conversation-content" data-review-toggle><span>{% translate "Conversation review" %}</span><i class="bi bi-chevron-down" aria-hidden="true"></i></button></h3>
       <div class="review-conversation-content" id="review-conversation-content">
       {% if alternative_turns %}
       <nav class="review-alternative-nav" aria-labelledby="alternative-nav-heading">
-        <h4 id="alternative-nav-heading"><i class="bi bi-lightbulb" aria-hidden="true"></i> Alternative replies to consider <span class="review-alternative-count">({{ alternative_count }})</span></h4>
+        <h4 id="alternative-nav-heading"><i class="bi bi-lightbulb" aria-hidden="true"></i> {% translate "Alternative replies to consider" %} <span class="review-alternative-count">({{ alternative_count }})</span></h4>
         <div class="review-alternative-buttons">
           {% for turn in alternative_turns %}<button type="button" class="review-turn-link" data-alternative-turn="{{ turn.turn_number }}" aria-controls="review-transcript">{{ turn.turn_label }}</button>{% endfor %}
         </div>
       </nav>
       {% endif %}
-      <div id="review-transcript" class="review-transcript" tabindex="0" aria-label="Conversation review">
+      <div id="review-transcript" class="review-transcript" tabindex="0" aria-label="{% translate "Conversation review" %}">
         {% for turn in timeline %}
           {% if turn.show_label %}<p class="review-turn-label{% if not turn.turn_number %} review-opening-label{% endif %}" id="{% if turn.turn_number %}turn-{{ turn.turn_number }}{% else %}opening{% endif %}">{{ turn.turn_label }}</p>{% endif %}
           <div>
@@ -67,9 +67,9 @@
       </div>
       </section>
     </div>
-    <div class="review-reflection" role="group" aria-label="Reflection">
-      <p class="small mb-0">The AI-generated feedback offers one perspective on your practice, not a definitive judgement. Consider what fits your context and what doesn't, and feel free to question or disagree with it.</p>
-      <div class="review-tabs" role="tablist" aria-label="Reflection">
+    <div class="review-reflection" role="group" aria-label="{% translate "Reflection" %}">
+      <p class="small mb-0">{% translate "The AI-generated feedback offers one perspective on your practice, not a definitive judgement. Consider what fits your context and what doesn't, and feel free to question or disagree with it." %}</p>
+      <div class="review-tabs" role="tablist" aria-label="{% translate "Reflection" %}">
         <button type="button" id="reflect-ai-tab" role="tab" aria-selected="true" aria-controls="reflect-ai-panel" data-reflection-tab>{% translate "Reflect with AI" %}</button>
         <button type="button" id="notes-tab" role="tab" aria-selected="false" aria-controls="notes-panel" tabindex="-1" data-reflection-tab>{% translate "My notes" %}</button>
       </div>
@@ -77,12 +77,12 @@
         <div class="reflection-chat" data-reflection-log role="log" aria-live="polite" tabindex="0">
           {% for message in reflection_messages %}
           <article class="peertrain-chat-message peertrain-chat-message-{% if message.sender_type == 'USER' %}user{% else %}ai{% endif %}">
-            {% if message.sender_type == 'AI' %}<img src="{% static 'images/bot-icon.png' %}" class="reflection-avatar" alt="Reflection AI">{% endif %}
+            {% if message.sender_type == 'AI' %}<img src="{% static 'images/bot-icon.png' %}" class="reflection-avatar" alt="{% translate "Reflection AI" %}">{% endif %}
             <div class="peertrain-chat-message-bubble">{{ message.content|linebreaksbr }}</div>
           </article>
           {% endfor %}
         </div>
-        {% if session.reflection_attention_at %}<p role="alert">Reflection AI is unavailable. Your message has been saved. Please contact the researcher before continuing.</p>{% endif %}
+        {% if session.reflection_attention_at %}<p role="alert">{% translate "Reflection AI is unavailable. Your message has been saved. Please contact the researcher before continuing." %}</p>{% endif %}
         {% if reflection_resources_unavailable %}<p role="status">{% translate "Chinese practice resources are being prepared." %}</p>{% endif %}
         <form method="post" action="{% url 'session_review' session.id %}" data-reflection-form>
           <fieldset {% if session.reflection_attention_at or reflection_resources_unavailable %}disabled{% endif %}>
@@ -97,7 +97,7 @@
         <form method="post" action="{% url 'session_review' session.id %}" data-notes-form>
           {% csrf_token %}<input type="hidden" name="action" value="save_notes">
           <label class="visually-hidden" for="review-notes">{% translate "My notes" %}</label>
-          <textarea id="review-notes" name="reflection_text" placeholder="Write down any thoughts, observations, or things you'd like to remember for future practice…">{{ reflection.reflection_text }}</textarea>
+          <textarea id="review-notes" name="reflection_text" placeholder="{% translate "Write down any thoughts, observations, or things you'd like to remember for future practice…" %}">{{ reflection.reflection_text }}</textarea>
           <div class="review-notes-actions"><button type="submit" class="btn peertrain-btn-primary">{% translate "Save" %}</button> <span role="status" data-notes-status></span></div>
         </form>
       </section>
@@ -105,4 +105,4 @@
   </div>
 </div>
 {% endblock %}
-{% block extra_scripts %}<script src="{% static 'js/review.js' %}?v=20261211-1"></script>{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/practice-time.js' %}"></script><script src="{% static 'js/review.js' %}?v=20261212-1"></script>{% endblock %}
