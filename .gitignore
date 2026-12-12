@@ -10,3 +10,4 @@ runserver.*.log
 deployment/*.sqlite3
 deployment/*.sqlite3-*
 deployment/*.manifest.json
+.DS_Store
