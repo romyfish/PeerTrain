@@ -6,7 +6,7 @@
 
 - 应用名称 PeerTrain 不变；英文版原有文案、prompt、功能保持不变。中文仅提供三个同伴支持组织 (`pso`) 场景，不提供 `university student` 或 AI demo reply。
 - 普通 UI 按页面语言显示；人物、练习指导、AI 输入输出及反思按 `TrainingSession.language` 固定选择。原始历史记录不翻译。
-- 保持 `AGENCY`、`RELATIONSHIP`、`SAFETY`、`agency`、`relationship`、`safety`、`pso`、JSON keys、枚举、评分、状态值、模板占位符及代码契约不变。不新建中文 Scenario 数据库对象。保留图标、主题、头像路径及练习时长。
+- 保持 `AGENCY`、`RELATIONSHIP`、`SAFETY`、`agency`、`relationship`、`safety`、`pso`、JSON keys、枚举、评分、状态值、模板占位符及代码契约不变。不新建中文 Scenario 数据库对象。保留图标、主题及练习时长；英文保留原头像路径，中文采用新头像。
 - 与实际代码冲突时先核对英文原文及调用关系，不自行添加训练机制。通用 UI 通过 gettext；场景和 prompts 通过独立中文资源；后台保留英文。
 
 ## 1. 术语与名称
@@ -29,12 +29,12 @@
 | Relationship / Relationship Boundary | 支持关系 / 关系边界 |
 | Safety / Safety Boundary | 安全 / 安全边界 |
 | Support Without Fixing | 尊重对方的自主选择 |
-| Care Without Overextending | 维持陪伴关系的边界 |
+| Care Without Overextending | 把握陪伴关系中的边界 |
 | Staying with People in Distress | 陪伴处于痛苦中的人 |
 | Active listening | 积极倾听 |
 | Validation | 理解与接纳对方的感受 |
 | Signposting | 提供其他支持资源的信息 |
-| Safeguarding | 危机干预 |
+| Safeguarding | 安全保护措施 |
 | Scenario | 练习情境 |
 | Session | 一次练习（必要时称练习过程） |
 | Role-play | 模拟对话 |
@@ -63,7 +63,7 @@
 | Get feedback | AI反馈 |
 | Receive feedback on your responses, review key moments, and consider alternative ways of responding. | 获取系统对自己回应的反馈，回顾关键对话，并考虑其他可能的回应方式。 |
 | Reflect | 练后反思 |
-| Reflect on your considerations, explore the feedback with an AI chatbot, or record your own thoughts. | 回顾完整练习，与 AI 督导员探讨对反馈的看法，或记录自己的思考。 |
+| Reflect on your considerations, explore the feedback with an AI chatbot, or record your own thoughts. | 回顾完整练习，与 AI 反思伙伴探讨对反馈的看法，或记录自己的思考。 |
 | About this research | 关于本研究 |
 | PeerTrain is a research prototype exploring how AI can help peer supporters develop their skills and confidence to give effective and sustainable support to others. | PeerTrain 是一个研究原型，旨在探索 AI 如何帮助陪伴者提升能力和信心，为他人提供有效、可持续的支持。 |
 | It focuses particularly on navigating interpersonal boundaries and sensitive situations while respecting the values of peer support. | 我们尤其关注如何在敏感情境中维护同伴支持的价值，把握人际关系的边界。 |
@@ -221,7 +221,7 @@ Session Review
 | Ask or share your thoughts… | 提出你的问题，或分享你的想法…… |
 | Write down any thoughts, observations, or things you'd like to remember for future practice… | 记录你的思考、观察，或希望在今后的陪伴中注意的事情…… |
 | Reflection AI is unavailable. Your message has been saved. Please contact the researcher before continuing. | AI 反思功能暂时不可用。你的消息已保存，请联系研究人员后再继续。 |
-| Reflection opening | 关于刚才的反馈，有没有什么你想一起讨论的？或者，在这次练习中，还有什么是你想进一步考虑的？ |
+| Reflection opening | 对于这些反馈，你有哪里想再探讨探讨的吗？或者对本次练习还有什么是你想进一步回顾和考虑的？ |
 | Boundaries | 边界维度 |
 | No matching sessions | 暂无符合条件的练习 |
 | Choose another boundary or complete a new scenario. | 可以选择其他边界维度，或完成一次新的练习。 |
@@ -433,7 +433,7 @@ Only localize pages and components used in the current participant-facing traini
 **setting**
 
 ```text
-小周，39 岁，男性，因受伤目前无法工作，有中度抑郁倾向，身体恢复到能够外出后，在妻子的鼓励下开始参加广州本地的心理健康同伴互助社群，已经参加过几次活动。
+小周，39 岁，男性，因受伤目前无法工作，有轻度抑郁倾向，身体恢复到能够外出后，在妻子的鼓励下开始参加广州本地的心理健康同伴互助社群，已经参加过几次活动。
 ```
 
 **case_background**
